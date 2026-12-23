@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>folio — terms of use</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #fafafa;
+      --ink: #09090b;
+      --ink-2: #52525b;
+      --ink-3: #a1a1aa;
+      --line: #e4e4e7;
+      --font: 'Instrument Sans', sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+      --pill: 9999px;
+      --r-md: 14px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.65;
+      padding: 0 20px 80px;
+    }
+    .topbar {
+      max-width: 720px;
+      margin: 0 auto;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .brand-mark { width: 9px; height: 9px; border-radius: 2.5px; background: var(--ink); }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--pill);
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .back-btn:hover { border-color: var(--ink); background: var(--bg-subtle); }
+    main {
+      max-width: 720px;
+      margin: 48px auto 0;
+    }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-3);
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+    .meta {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-2);
+      margin-bottom: 32px;
+    }
+    .notice {
+      font-size: 13px;
+      color: var(--ink-2);
+      background: var(--bg-subtle);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 14px 16px;
+      margin-bottom: 36px;
+    }
+    section { margin-bottom: 34px; }
+    h2 {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+    p { font-size: 14.5px; color: var(--ink-2); margin-bottom: 10px; }
+    ul {
+      padding-left: 18px;
+      display: grid;
+      gap: 6px;
+      font-size: 14.5px;
+      color: var(--ink-2);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      margin-top: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13.5px; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    th {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-3);
+      background: var(--bg-subtle);
+    }
+    td { color: var(--ink-2); }
+    td strong { color: var(--ink); font-weight: 600; }
+    footer {
+      max-width: 720px;
+      margin: 56px auto 0;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+    footer a { color: var(--ink-2); text-decoration: none; }
+    footer a:hover { color: var(--ink); text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="folio-updated-v4.html#/auth"><span class="brand-mark"></span>folio</a>
+    <a class="back-btn" href="folio-updated-v4.html#/auth">← back to sign in</a>
+  </header>
+
+  <main>
+    <div class="eyebrow">legal</div>
+    <h1>terms of use</h1>
+    <div class="meta">effective date: december 23, 2026 · platform: folio</div>
+
+    <section>
+      <h2>1. acceptance of terms &amp; user roles</h2>
+      <p>by accessing or using folio, you agree to be bound by these terms of use. if you do not agree, do not use the service. folio serves the following user roles:</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>role</th>
+              <th>key capabilities &amp; responsibilities</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>photographer</strong></td>
+              <td>creates and manages galleries, sets pricing and watermarks, links payout methods, uploads full-resolution files to google drive, responds to tweak notes, and approves or denies client/guest payment confirmations.</td>
+            </tr>
+            <tr>
+              <td><strong>client</strong></td>
+              <td>views assigned galleries, favorites images, submits pinned tweak notes, sends off-platform payment to the photographer, downloads unlocked full-resolution photos, and shares guest invite links.</td>
+            </tr>
+            <tr>
+              <td><strong>guest</strong></td>
+              <td>accesses shared galleries via invite links, views watermarked previews, submits off-platform guest payment requests, and downloads full-resolution photos once approved by the photographer.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. accounts, handles &amp; security</h2>
+      <ul>
+        <li>you must provide accurate information when creating an account and maintain the confidentiality of your login credentials.</li>
+        <li>each account requires a unique @handle. handles may not impersonate another person, business, or brand, or contain offensive terms.</li>
+        <li>you are responsible for all activity occurring under your account, including galleries shared using custom invite links or 4-digit gallery pins.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>3. off-platform payments &amp; gallery unlocking</h2>
+      <ul>
+        <li><strong>no payment processing:</strong> folio is not a payment processor, escrow service, or financial intermediary. all payments are conducted directly between users via third-party services (such as cash app, venmo, or zelle).</li>
+        <li><strong>manual confirmation:</strong> clicking "i've paid" only notifies the photographer that a payment has been submitted. the photographer retains sole discretion to verify receipt of funds and mark a gallery or guest request as paid/unlocked.</li>
+        <li><strong>disputes &amp; refunds:</strong> folio is not responsible for non-payment, payment errors, chargebacks, or refund disputes between photographers, clients, and guests.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>4. intellectual property, watermarks &amp; prohibited actions</h2>
+      <ul>
+        <li><strong>ownership:</strong> photographers retain all copyright and ownership rights to their uploaded images unless otherwise agreed in a separate contract between the photographer and client.</li>
+        <li><strong>watermark protection:</strong> unpaid preview galleries are displayed with watermark overlays and anti-download controls (such as disabled right-click and drag). users may <strong>not</strong> screenshot, screen-record, scrape, crop, alter, or otherwise attempt to bypass or remove watermarks or 4-digit pin gates from unpaid images.</li>
+        <li><strong>authorized downloads:</strong> once a gallery or guest access request is marked paid/unlocked, the authorized user receives a personal, non-exclusive license to download and use the images in accordance with their agreement with the photographer.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>5. referral perks &amp; feature voting</h2>
+      <p>folio may offer optional referral rewards (the "founding circle"), including custom watermark styles, custom default invite messages, and daily feature voting. referral milestones and perks may be modified, suspended, or discontinued at any time without prior notice. automated or fraudulent referrals will result in disqualification.</p>
+    </section>
+
+    <section>
+      <h2>6. disclaimers &amp; limitation of liability</h2>
+      <p>folio is provided on an <strong>"as is"</strong> and <strong>"as available"</strong> basis without warranties of any kind, whether express or implied, including uninterrupted availability, error-free operation, or preservation of google drive links and permissions. to the fullest extent permitted by law, folio and its operators shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including loss of data, revenue, or photographs, arising out of your use of the platform.</p>
+    </section>
+
+    <section>
+      <h2>7. termination</h2>
+      <p>we reserve the right to suspend or terminate accounts that violate these terms of use, engage in fraudulent payment confirmations, abuse referral systems, or infringe on the intellectual property rights of others.</p>
+    </section>
+
+    <section>
+      <h2>8. contact information</h2>
+      <p>if you have questions about this privacy policy, these terms of use, or your personal data, please contact us at: <strong>[insert support email address]</strong> | <strong>[insert business name / mailing address]</strong>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>folio</span>
+    <div style="display:flex; gap:16px;">
+      <a href="privacy.html">privacy policy</a>
+    </div>
+  </footer>
+</body>
+</html>
