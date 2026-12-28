@@ -1,4 +1,4 @@
-# folio
+# tryfolio.live
 
 Minimalist photo delivery platform for photographers, clients, and guests.
 
