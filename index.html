@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <link rel="icon" type="image/png" href="favicon.png">
   <title>folio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1661,6 +1661,343 @@
     .port-carousel-arrow.next { right: 6px; }
     .port-carousel-arrow.hidden { display: none !important; }
 
+
+    /* =====================================================================
+       MOBILE LAYER
+       Everything below only applies to phones / touch devices. It sits last
+       so it wins over the base rules above. Desktop is not affected.
+       ===================================================================== */
+    @keyframes sheetIn { from { opacity: 0; transform: translateY(48px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes sheetOut { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(48px); } }
+
+    @media (max-width: 720px), (pointer: coarse) {
+      html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: hidden; }
+      body { overflow-x: clip; overflow-y: visible; -webkit-tap-highlight-color: transparent; }
+      button, a, label, .g-card, .c-photo, .ph-card, .inq-row { touch-action: manipulation; }
+      /* A finished animation that keeps its transform traps fixed children (the pay dock, tips) */
+      .anim-view-enter, .anim-gallery-enter, .mp-pane { animation-fill-mode: backwards; }
+    }
+
+    @media (max-width: 720px) {
+      html { scroll-padding-top: 112px; }
+      h1, h2, .gallery-title, .page-title, .proj-title-row h2, .handle-status, .err, .auth-note, .modal-sub { overflow-wrap: anywhere; }
+
+      /* --- Form fields: 16px stops iOS from zooming the page on focus --- */
+      input:not([type="range"]):not([type="checkbox"]):not([type="color"]):not([type="file"]):not(.pin-digit),
+      textarea, select { font-size: 16px !important; }
+      .input:not([type="color"]), .select { min-height: 44px; }
+      .textarea { min-height: 88px; line-height: 1.4; }
+      .input[type="color"] { height: 44px !important; }
+      .input::placeholder { text-overflow: ellipsis; }
+      input[type="date"].input { -webkit-appearance: none; appearance: none; min-width: 0; text-align: left; }
+      .email-form .input, .email-form .btn { height: 46px; }
+      .pic-slider, .crop-controls input[type="range"] { height: 32px; }
+      input[type="checkbox"] { width: 20px !important; height: 20px !important; flex-shrink: 0; }
+      .text-link { min-height: 36px; padding: 6px 4px; font-size: 13px; }
+
+      /* --- Comfortable tap targets --- */
+      .btn { height: 44px; }
+      .btn-lg { height: 48px; }
+      .btn-sm { height: 38px; padding: 0 13px; font-size: 12.5px; }
+      .btn-ghost { height: 38px; }
+      .legal-links a { padding: 8px 2px; }
+
+      /* --- Header: brand + actions on row 1, evenly spaced tabs on row 2 --- */
+      .topbar {
+        height: auto; min-height: 52px; flex-wrap: wrap; gap: 0 6px;
+        padding: env(safe-area-inset-top) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));
+        background: rgba(255,255,255,0.95);
+      }
+      .brand { height: 52px; margin-right: auto; order: 0; }
+      .topbar-right { display: contents; }
+      .topbar::after { content: ""; order: 3; flex: 0 0 100%; height: 0; }
+      .topbar-right .btn-ghost {
+        order: 4; flex: 1 1 0; height: 40px; margin-bottom: 6px; padding: 0 3px;
+        font-size: 12.5px; white-space: nowrap; text-align: center;
+      }
+      .topbar-right #btn-perks { order: 1; flex: 0 0 auto; height: 36px; margin-bottom: 0; padding: 0 12px; }
+      .topbar-right #btn-out { order: 2; height: 36px; padding: 0 13px; font-size: 12.5px; margin-left: 0 !important; }
+      .tab-badge { top: -3px; right: 0; }
+
+      .container { padding: 20px 16px calc(40px + env(safe-area-inset-bottom)); }
+      #view-gallery, #view-guest { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+
+      /* --- Sign in, invite, countdown, PIN, onboarding --- */
+      .auth-shell, .invite-landing { min-height: calc(100vh - 56px); min-height: calc(100svh - 56px); padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
+      .cd-grid { gap: 8px; }
+      .cd-cell { padding: 14px 4px; }
+      .cd-num { font-size: 24px; }
+      .pin-digits { gap: 10px; }
+      .pin-digit { width: 54px; height: 62px; font-size: 24px; }
+      .brand-kit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .brand-kit-grid .bk-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+      /* --- Studio overview --- */
+      .studio-hero { max-height: 1000px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #kpi-rev { grid-column: 1 / -1; }
+      .metric { padding: 13px 14px 15px; }
+      .metric-label { font-size: 12.5px; white-space: nowrap; }
+      .metric-arrow { display: none; }
+      .metric-val { font-size: 24px; }
+      .metric-sub { font-size: 11px; }
+      #studio-filters, #tweak-filters { width: 100%; }
+      #studio-filters .btn-ghost { flex: 1 1 auto; }
+      #tweak-filters { width: auto; }
+      #tweak-gallery-filter { flex: 1 1 140px; min-width: 0 !important; }
+      #btn-new-gallery { height: 46px; }
+
+      .studio-grid, .discover-grid { grid-template-columns: minmax(0, 1fr); }
+      .g-card-body, .ph-card-body, .approvals-box, .row-list { grid-template-columns: minmax(0, 1fr); }
+      .g-card-body strong { min-width: 0; overflow-wrap: anywhere; }
+      .g-card-body .badge { flex-shrink: 0; }
+      .g-card-body > div:first-child { gap: 10px; }
+      .g-card-actions .btn { flex: 1 1 auto; padding: 0 10px; }
+
+      .tab-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .stat-mini { flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 11px 12px; gap: 6px; }
+      .stat-mini-label { font-size: 11.5px; line-height: 1.25; }
+
+      /* --- List rows: text on top, actions in a full-width row under it --- */
+      .row-card, .proj-row { overflow-wrap: anywhere; }
+      #tweaks-list .row-card > div, .approvals-box .row-card > div, .proj-row > div { min-width: 0; flex: 1 1 100% !important; }
+      #tweaks-list .row-card > div:first-child > div { min-width: 0; }
+      #tweaks-list .row-card > div:nth-child(2) > .btn,
+      .approvals-box .row-card > div:nth-child(2) > .btn,
+      .proj-row > div:nth-child(2) > .btn { flex: 1 1 auto; padding: 0 10px; }
+      #clients-list .row-card, #pay-list .row-card { flex-wrap: nowrap; }
+      #clients-list .row-card > div, #pay-list .row-card > div { min-width: 0; flex: 1 1 0; }
+      #clients-list .btn, #pay-list .btn { flex-shrink: 0; }
+      .reply-box .input { height: 44px !important; min-width: 0; }
+      .reply-box .btn { height: 44px; }
+      #client-search { max-width: none !important; }
+      .discover-search, .discover-search .input { width: 100%; min-width: 0 !important; }
+      #studio-panel-payments .row-card > div:first-child { flex-wrap: wrap; gap: 4px 10px; }
+      #studio-panel-payments > div:last-child { padding: 16px !important; }
+      .inq-row > * { min-width: 0; }
+
+      /* --- My Page editor --- */
+      .mp-side-profile, .mp-side-pricing, .mp-side-perks, .mp-pricing-grid { grid-template-columns: minmax(0, 1fr); }
+      .editor-card { padding: 16px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+      .mp-subtabs { scrollbar-width: none; }
+      .mp-subtabs::-webkit-scrollbar { display: none; }
+      .mp-subtab { height: 38px; flex: 1 0 auto; }
+      .port-slots { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+      .port-slot { font-size: 18px; }
+      .port-slot-del { top: 2px; right: 2px; width: 24px; height: 24px; font-size: 14px; }
+      .slug-input-wrap { min-width: 0; }
+      .slug-input-wrap .input { min-width: 0; height: 44px; }
+      .slug-prefix { height: 44px; }
+      #mp-copy-bio { height: 46px !important; }
+      .pm-addon-row { grid-template-columns: auto minmax(0, 1fr) 88px; padding: 10px; }
+      .pm-addon-price { height: 44px; }
+      .pm-mode-head { min-height: 40px; }
+
+      /* --- Help tips open on tap as a readable bar instead of running off the edge --- */
+      .help-tip { width: 20px; height: 20px; font-size: 11px; cursor: pointer; }
+      .help-tip::before { content: ""; position: absolute; inset: -10px; }
+      .help-tip::after {
+        position: fixed; left: 16px; right: 16px; bottom: calc(20px + env(safe-area-inset-bottom));
+        width: auto; max-width: none; padding: 13px 16px; border-radius: 14px;
+        font-size: 14px; line-height: 1.45; text-transform: none; transform: translateY(8px);
+      }
+      .help-tip:hover::after { opacity: 0; transform: translateY(8px); }
+      .help-tip.tip-open::after { opacity: 1; transform: translateY(0); }
+
+      /* --- Client galleries --- */
+      .gallery-nav-row { gap: 12px; }
+      .client-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .gallery-filters-wrap .btn-ghost { padding: 0 16px; }
+      .c-heart { width: 36px; height: 36px; font-size: 16px; }
+      .c-heart::after { content: ""; position: absolute; inset: -6px; }
+      .wm-overlay > span { max-width: 88%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .wm-overlay.wm-center > span { font-size: 11px; letter-spacing: 0.14em; padding: 6px 12px; }
+      .wm-overlay.wm-corner { padding: 10px; }
+      .dock { width: calc(100% - 32px); max-width: 440px; }
+      .dock-btn { flex: 1; height: 48px; font-size: 14.5px; }
+
+      /* --- Pop-ups become bottom sheets that always scroll and clear the keyboard --- */
+      .backdrop { align-items: flex-end; padding: 0 0 var(--kb, 0px); }
+      .backdrop .modal {
+        max-width: none !important; width: 100%;
+        max-height: calc(92vh - var(--kb, 0px)); max-height: calc(92dvh - var(--kb, 0px));
+        border-radius: 22px 22px 0 0; border-width: 1px 0 0;
+        padding: 24px 18px calc(20px + env(safe-area-inset-bottom));
+        overscroll-behavior: contain;
+        animation: sheetIn 0.3s var(--ease) backwards;
+      }
+      .backdrop.closing .modal { animation: sheetOut 0.2s var(--ease) both; }
+      .backdrop .modal-perks { overflow-y: auto; }
+      .backdrop .modal-project, .backdrop .modal-ph-profile, .backdrop .modal-chat { padding: 0; }
+      .perks-close-btn, .proj-close-icon, .php-close { width: 38px; height: 38px; flex-shrink: 0; }
+      .perks-copy-btn { min-height: 40px; }
+      .perks-tab { min-height: 40px; }
+      .perks-link-text { min-width: 0; }
+
+      .wm-style-btn { min-height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .thumb-strip { max-height: 34vh; overscroll-behavior: contain; }
+      .crop-stage-wrap { padding: 12px; }
+      .crop-canvas { height: auto; }
+
+      /* Project details */
+      .proj-head { position: relative; padding: 16px; gap: 12px; }
+      .proj-head-left { width: 100%; padding-right: 46px; }
+      .proj-title-row h2 { font-size: 19px; }
+      .proj-head-actions { width: 100%; }
+      .proj-head-actions .btn { flex: 1 1 0; }
+      .proj-head-actions .proj-close-icon { position: absolute; top: 14px; right: 14px; }
+      .proj-kpi-label { display: flex; align-items: center; white-space: nowrap; }
+      .proj-tabs { padding: 8px 10px; gap: 2px; }
+      .proj-meta { overflow-wrap: anywhere; }
+      .proj-meta > span { min-width: 0; }
+      .proj-tab { flex: 1 0 auto; justify-content: center; height: 38px; padding: 0 9px; gap: 5px; white-space: nowrap; }
+      .proj-body { padding-bottom: calc(20px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+      .proj-details-grid { grid-template-columns: minmax(0, 1fr); }
+      .proj-detail-kv > span:last-child { min-width: 0; text-align: right; overflow-wrap: anywhere; }
+
+      /* Photographer profile + booking quote */
+      .modal-ph-profile { position: relative; }
+      .php-scroll, .php-banner { position: static; }
+      .php-scroll { overscroll-behavior: contain; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+      .php-banner { height: 124px; }
+      .php-body-pad { padding: 0 16px 8px; }
+      .php-head > div, .bio-top-row > div:first-child { align-items: flex-start !important; min-width: 0; max-width: 100%; }
+      .php-identity, .bio-identity { min-width: 0; overflow-wrap: anywhere; }
+      .php-identity { padding-top: 44px; }
+      .php-identity > div:first-child, .bio-identity h1 { font-size: 21px !important; }
+      .php-layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+      .php-layout > * { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+      .php-q-box input { min-width: 0; }
+      .funnel-wrap { padding: 16px 14px; }
+      .funnel-stage, .funnel-opts { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+      .funnel-q { font-size: 16px; }
+      .funnel-opt { min-height: 50px; }
+      .funnel-opt-title { font-size: 14px; }
+      .funnel-opt-sub { text-align: right; min-width: 0; overflow-wrap: anywhere; }
+      .funnel-addon-btn { min-height: 46px; font-size: 13.5px; }
+      .funnel-nav .btn { height: 46px; font-size: 14px; }
+      #php-date { height: 44px !important; }
+      .receipt-row { gap: 12px; }
+      .receipt-row > span { min-width: 0; overflow-wrap: anywhere; }
+
+      /* Portfolio: swipeable strip rather than five tiny thumbnails */
+      .port-carousel-viewport { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+      .port-carousel-viewport::-webkit-scrollbar { display: none; }
+      .port-carousel-track { transform: none !important; gap: 8px; }
+      .port-carousel-page { display: contents; }
+      .port-carousel-item { flex: 0 0 40%; scroll-snap-align: start; }
+      .port-carousel-arrow { display: none; }
+      .port-pop-backdrop { padding: 12px; }
+
+      /* Directory cards */
+      .ph-avatar-row { gap: 10px; }
+      .ph-avatar-row .badge { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .ph-card-foot { gap: 10px; }
+      .ph-card-foot .btn { flex-shrink: 0; }
+
+      /* Public link-in-bio page */
+      #view-bio.container { padding: 12px 12px calc(28px + env(safe-area-inset-bottom)); }
+      .bio-banner { height: 132px; }
+      .bio-body { padding: 0 16px 18px; }
+      .bio-top-row { gap: 14px; }
+      .bio-identity { padding-top: 48px; }
+      .bio-top-row [data-bio-signup], .bio-cta-box .btn { width: 100%; height: 48px; font-size: 14.5px; margin: 0; }
+      .bio-cta-box { padding: 16px; }
+      .bio-cta-box > div { min-width: 0; overflow-wrap: anywhere; }
+
+      /* Chat */
+      .backdrop .modal-chat { height: calc(92vh - var(--kb, 0px)); height: calc(92dvh - var(--kb, 0px)); }
+      .chat-head, .chat-loc-bar, .chat-body, .chat-actions-bar, .chat-loc-editor { padding-left: 16px; padding-right: 16px; }
+      .chat-head-title { overflow-wrap: anywhere; }
+      .chat-body { max-height: none; min-height: 0; overscroll-behavior: contain; }
+      .chat-bubble { font-size: 15px; }
+      .chat-bubble.system { font-size: 13px; }
+      .chat-actions-bar > .btn, .chat-actions-bar > div, .chat-actions-bar > div > .btn { flex: 1 1 auto; }
+      .chat-foot { padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); }
+      .chat-foot .input, .chat-loc-editor .input { height: 44px !important; min-width: 0; }
+      .chat-foot .btn, .chat-loc-editor .btn { height: 44px !important; }
+      .chat-closed-note { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+
+      /* --- Full-screen photo viewer --- */
+      .lightbox { gap: 12px; padding: calc(12px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom)); }
+      .lb-stage { min-height: 0; touch-action: pan-y pinch-zoom; }
+      .lb-img-wrap, .lb-img-wrap img { max-width: calc(100vw - 24px); max-height: calc(100vh - 170px); max-height: calc(100dvh - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+      .lb-btn { height: 42px; }
+      .lightbox > div:last-child { width: 100%; }
+      .lightbox > div:last-child > .lb-btn { flex: 1 1 0; justify-content: center; padding: 0 8px; }
+      .lb-pin-dot { width: 30px; height: 30px; font-size: 13px; }
+      .lb-pin-pop { width: 100%; bottom: 4px; left: 0; transform: none; max-height: 60%; overflow-y: auto; overflow-wrap: anywhere; }
+      #lb-pin-pop-close { height: 36px !important; width: 40px; justify-content: center; font-size: 16px !important; }
+      .lb-wm-center { max-width: 90%; overflow: hidden; text-overflow: ellipsis; }
+
+      /* Before / after: drag anywhere near the line, with a visible handle */
+      .ba-wrap { max-height: 62vh; }
+      .ba-slider { -webkit-appearance: none; appearance: none; touch-action: none; }
+      .ba-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 56px; height: 80vh; }
+      .ba-slider::-moz-range-thumb { width: 56px; height: 80vh; }
+      .ba-line::after {
+        content: "↔"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        width: 38px; height: 38px; border-radius: 50%; background: #fff; color: var(--ink);
+        display: flex; align-items: center; justify-content: center; font-size: 17px; box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+      }
+
+      /* --- Toast and guided tour --- */
+      .toast { top: calc(12px + env(safe-area-inset-top)); width: max-content; max-width: calc(100vw - 32px); border-radius: 22px; }
+      .tour-skip { min-height: 36px; padding: 0 10px; font-size: 12px; }
+      .tour-body { font-size: 14px; }
+      .tour-nav-btn { height: 40px; padding: 0 15px; font-size: 13px; }
+    }
+
+    /* Smallest phones (iPhone SE 1st gen, compact Androids) */
+    @media (max-width: 360px) {
+      .topbar-right .btn-ghost { font-size: 11.5px; padding: 0 2px; }
+      .container { padding-left: 12px; padding-right: 12px; }
+      .metric-label { font-size: 11.5px; }
+      .mp-subtabs { gap: 2px; }
+      .mp-subtab { font-size: 11px; padding: 0 4px; }
+      .proj-tabs { padding: 8px 6px; }
+      .proj-tab { padding: 0 6px; font-size: 11.5px; gap: 4px; }
+      .proj-tab-count { padding: 1px 5px; font-size: 9.5px; }
+      .lb-btn { padding: 0 10px; font-size: 11.5px; }
+      .perks-status { white-space: normal; text-align: right; }
+      .pin-digit { width: 48px; height: 56px; }
+    }
+
+    /* Short phones: let the whole project pop-up scroll instead of clipping it */
+    @media (max-width: 720px) and (max-height: 700px) {
+      .backdrop .modal-project { overflow-y: auto; }
+      .modal-project .proj-body { flex: none; overflow: visible; }
+    }
+
+    /* Fingers have no hover: stop cards sticking in their "hovered" state after a tap */
+    @media (max-width: 720px) and (hover: none) {
+      button:hover, .metric:hover, .g-card:hover, .c-photo:hover, .ph-card:hover, .inq-row:hover, .bk-card:hover { transform: none; }
+      .metric:hover, .g-card:hover, .c-photo:hover, .ph-card:hover { box-shadow: none; }
+      .c-photo:hover img, .ph-card:hover .ph-banner img, .g-card-cover-wrap:hover .g-card-cover { transform: none; }
+      .g-card-cover-wrap::after { display: none; }
+      button:active { transform: scale(0.97); }
+      .lb-pin-dot:hover, .lb-pin-dot:active { transform: translate(-50%, -50%); }
+    }
+
+    /* Phones held sideways */
+    @media (min-width: 721px) and (max-height: 500px) and (pointer: coarse) {
+      input:not([type="range"]):not([type="checkbox"]):not([type="color"]):not([type="file"]):not(.pin-digit),
+      textarea, select { font-size: 16px !important; }
+      .topbar { height: 52px; padding: 0 calc(20px + env(safe-area-inset-right)) 0 calc(20px + env(safe-area-inset-left)); }
+      .container { padding: 20px calc(20px + env(safe-area-inset-right)) 90px calc(20px + env(safe-area-inset-left)); }
+      .backdrop { padding: 8px 8px calc(8px + var(--kb, 0px)); }
+      .modal { max-height: calc(100dvh - 16px - var(--kb, 0px)); padding: 20px; }
+      .modal-perks { overflow-y: auto; }
+      .modal-project, .modal-ph-profile, .modal-chat { padding: 0; }
+      .modal-project { overflow-y: auto; }
+      .modal-project .proj-body { flex: none; overflow: visible; }
+      .chat-body { min-height: 90px; max-height: none; }
+      .dock { bottom: calc(10px + env(safe-area-inset-bottom)); }
+      .lightbox { padding: 8px calc(16px + env(safe-area-inset-right)) 8px calc(16px + env(safe-area-inset-left)); gap: 6px; }
+      .lb-stage { min-height: 0; }
+      .lb-img-wrap, .lb-img-wrap img { max-height: calc(100dvh - 104px); }
+    }
+
   </style>
 </head>
 <body>
@@ -2631,7 +2968,7 @@
     const state = {
       user: null, profile: null, studioTab: "galleries", studioFilter: "all",
       tweakFilter: "open", tweakGalleryFilter: "all", clientSearch: "",
-      galleries: [], vault: [], invitedVault: [], activeGallery: null, activeFolder: "all",
+      galleries: [], inquiries: [], vault: [], invitedVault: [], activeGallery: null, activeFolder: "all",
       onbRole: null, lbIdx: 0, pendingPin: null, activePinCtx: null, ngFiles: [], ngSourceMode: "upload", editId: null,
       inviteGalleryId: null, projectGalleryId: null, projectTab: "tweaks", crmNick: null,
       compareMode: false, comparePicks: [], guestPayMode: false,
@@ -2878,9 +3215,7 @@
       }, 280);
 
       setTimeout(() => {
-        if (sessionStorage.getItem("pending_inquiry") && state.profile?.role === "client") {
-          flushPendingInquiry();
-        }
+        if (state.profile?.role === "client") openPendingInquiry();
       }, 320);
     }
 
@@ -3426,8 +3761,17 @@
       clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 2600);
     }
 
+    const phoneMq = window.matchMedia("(max-width: 720px)");
+    const touchMq = window.matchMedia("(max-width: 720px), (pointer: coarse)");
+
     function syncBodyScrollLock() {
       const anyOpen = document.querySelector(".backdrop:not(.hidden)") || !$("lightbox").classList.contains("hidden");
+      if (touchMq.matches) {
+        // Phones: always scrollable unless a pop-up is open (content loads in late, so never lock by height)
+        document.documentElement.style.overflowY = anyOpen ? "hidden" : "";
+        document.body.style.overflowY = "";
+        return;
+      }
       if (anyOpen) {
         document.documentElement.style.overflowY = "hidden";
         document.body.style.overflowY = "hidden";
@@ -4200,6 +4544,7 @@
       sessionStorage.clear();
       state.profile = null;
       state.galleries = [];
+      state.inquiries = [];
       state.vault = [];
       state.invitedVault = [];
       state.activeGallery = null;
@@ -4470,7 +4815,7 @@
       $("m-paid-dot").className = `metric-dot ${paidG.length > 0 ? "ok" : ""}`;
       $("m-paid-bar").style.width = `${paidPct}%`;
 
-      const inqListAll = state.profile?.publicPage?.inquiries || [];
+      const inqListAll = state.inquiries;
       const openInqCount = inqListAll.filter(x => x.status !== "closed" && x.status !== "replied").length;
       $("m-inq").textContent = inqListAll.length;
       $("m-inq").classList.toggle("is-zero", inqListAll.length === 0);
@@ -5041,6 +5386,7 @@
       state.studioTab = "galleries";
       const provider = new GoogleAuthProvider();
       provider.addScope("https://www.googleapis.com/auth/drive.file");
+      if (sessionStorage.getItem("pending_inquiry")) provider.setCustomParameters({ prompt: "select_account" });
       try {
         const cred = await signInWithPopup(auth, provider);
         const oauth = GoogleAuthProvider.credentialFromResult(cred);
@@ -5602,68 +5948,114 @@
     };
 
 
-    async function flushPendingInquiry() {
-      const raw = sessionStorage.getItem("pending_inquiry");
-      if (!raw || !state.user || !state.profile) return false;
+    // Booking chats live in their own private "inquiries" collection, one document per chat,
+    // readable only by the client and the photographer in it (see the Firestore rules).
+    function newInquiryId() {
+      return `inq_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    }
+
+    async function sendInquiry(photographerUid, inq) {
+      const saved = { ...inq, photographerUid, fromUid: state.user.uid };
+      await setDoc(doc(db, "inquiries", saved.id), saved);
+      if (photographerUid === state.user.uid) state.inquiries.push(saved);
+      return saved;
+    }
+
+    async function loadPhotographerInquiries() {
+      const legacy = state.profile?.publicPage?.inquiries || [];
       try {
-        const { photographerUid, photographerHandle, inq } = JSON.parse(raw);
-        if (!photographerUid || !inq) {
-          sessionStorage.removeItem("pending_inquiry");
-          sessionStorage.removeItem("force_client_onboarding");
-          return false;
+        const uid = state.user.uid;
+        const snap = await getDocs(query(collection(db, "inquiries"), where("photographerUid", "==", uid)));
+        const list = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+        if (legacy.length) {
+          // One-time move of chats that used to sit on the public profile
+          const have = new Set(list.map(q => q.id));
+          const moving = legacy
+            .map((q, i) => ({ ...q, id: `${uid}_${q.id || `${q.createdAt || 0}_${i}`}`, photographerUid: uid, photographerHandle: state.profile.nickname || "photographer", fromUid: q.fromUid || "" }))
+            .filter(q => !have.has(q.id));
+          await Promise.all(moving.map(q => setDoc(doc(db, "inquiries", q.id), q)));
+          list.push(...moving);
+          // Every copy is saved, so the public one can go
+          await setDoc(doc(db, "users", uid), { publicPage: { inquiries: [] } }, { merge: true });
+          state.profile.publicPage.inquiries = [];
         }
-
-        const msgToSend = (inq.note || "").trim();
-        inq.fromUid = state.user.uid;
-        inq.fromHandle = state.profile.nickname || "client";
-        inq.note = ""; // keep thread empty so the user sees it autofill & send
-        inq.messages = [];
-
-        const targetRef = doc(db, "users", photographerUid);
-        const snap = await getDoc(targetRef);
-        const existingPp = snap.exists() ? (snap.data().publicPage || {}) : {};
-        const nextInq = [...(existingPp.inquiries || []), inq];
-        await setDoc(targetRef, { publicPage: { ...existingPp, inquiries: nextInq } }, { merge: true });
-        if (photographerUid === state.user.uid && state.profile.publicPage) {
-          state.profile.publicPage.inquiries = nextInq;
-        }
-
-        sessionStorage.removeItem("pending_inquiry");
-        sessionStorage.removeItem("force_client_onboarding");
-
-        // Navigate to Messages and open the chat modal for the same photographer
-        window.location.hash = "#/messages";
-        showView("view-messages");
-        await loadAndRenderClientMessages();
-
-        openInquiryChat({
-          photographerUid,
-          photographerHandle: photographerHandle || "photographer",
-          inquiryId: inq.id,
-          inquiryIdx: nextInq.length - 1,
-          inquiry: inq,
-          isPhotographer: false
-        });
-
-        // Autofill the message visibly, then auto-send
-        if (msgToSend) {
-          setTimeout(() => {
-            const input = $("chat-msg-input");
-            const sendBtn = $("chat-send-btn");
-            if (input && sendBtn) {
-              input.value = msgToSend;
-              input.focus();
-              setTimeout(() => sendBtn.click(), 650);
-            }
-          }, 250);
-        }
-
-        return true;
+        state.inquiries = list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
       } catch (e) {
-        console.error("Failed to send pending inquiry:", e);
-        toast("Signed in, but could not send your saved request.");
+        console.error("Could not load booking chats:", e);
+        state.inquiries = legacy;
+      }
+    }
+
+    function inquiryErrorText(e) {
+      console.error("Inquiry send failed:", e);
+      if (e?.code === "permission-denied") return "Message blocked by database permissions";
+      if (e?.code === "unavailable") return "You're offline. Try again in a moment.";
+      return "Could not send message. Please try again.";
+    }
+
+    // The public page skips profile loading, so check here who is actually signed in
+    async function needsClientSignup() {
+      if (!state.user) return true;
+      if (!state.profile) await loadProfile();
+      return !state.profile?.role;
+    }
+
+    // Save what they typed, then send them to create a client account
+    function saveInquiryAndSignUp(photographerUid, photographerHandle, inq) {
+      sessionStorage.setItem("pending_inquiry", JSON.stringify({ photographerUid, photographerHandle, inq }));
+      sessionStorage.setItem("force_client_onboarding", "1");
+      closeModal("m-ph-profile");
+      window.location.hash = "#/auth";
+      toast(`Create a client account to message @${photographerHandle}`);
+    }
+
+    // After sign-up and the tour: open the message pop-up with their text filled in.
+    // Nothing is sent until they press Send.
+    async function openPendingInquiry() {
+      const raw = sessionStorage.getItem("pending_inquiry");
+      if (!raw || !state.user || !state.profile?.role) return false;
+      sessionStorage.removeItem("pending_inquiry");
+      sessionStorage.removeItem("force_client_onboarding");
+      let saved = null;
+      try { saved = JSON.parse(raw); } catch (e) {}
+      const { photographerUid, photographerHandle, inq } = saved || {};
+      if (!photographerUid || !inq || photographerUid === state.user.uid) return false;
+
+      const text = (inq.note || "").trim() ||
+        `Hi! I'd like to book a shoot (${inq.shootType || "quote"}${inq.estTotal ? `, est. $${inq.estTotal}` : ""}).`;
+      openInquiryChat({
+        photographerUid,
+        photographerHandle,
+        inquiryId: inq.id,
+        inquiry: { ...inq, fromUid: state.user.uid, fromHandle: state.profile.nickname || "client", note: "", messages: [] },
+        isPhotographer: false,
+        isDraft: true
+      });
+      const input = $("chat-msg-input");
+      if (input) {
+        input.value = text;
+        setTimeout(() => input.focus(), 320);
+      }
+      return true;
+    }
+
+    // The visitor signed in with the account that owns the page they are messaging
+    function isPendingInquiryToSelf() {
+      try {
+        return JSON.parse(sessionStorage.getItem("pending_inquiry")).photographerUid === state.user.uid;
+      } catch (e) {
         return false;
       }
+    }
+
+    // Sign out but keep the typed message, so it is still there for the client account
+    async function switchToClientAccount() {
+      const raw = sessionStorage.getItem("pending_inquiry");
+      const signingOut = doSignOut(); // clears sessionStorage right away
+      sessionStorage.setItem("pending_inquiry", raw);
+      sessionStorage.setItem("force_client_onboarding", "1");
+      await signingOut;
+      route(); // show the client sign-up wording
     }
 
     async function prepareClientOnlyOnboarding() {
@@ -5735,8 +6127,7 @@
             location: { enabled: Boolean($("onb-ad-loc")?.checked), label: "Extra location / outfit", price: 30 },
             travel: { enabled: Boolean($("onb-ad-travel")?.checked), label: "Extended travel / mileage", price: 25 }
           },
-          rewards: { bonusEdits: false, freeGuest: false, priority: false },
-          inquiries: []
+          rewards: { bonusEdits: false, freeGuest: false, priority: false }
         };
       }
       await setDoc(doc(db, "users", state.user.uid), data, { merge: true });
@@ -5883,7 +6274,7 @@
         };
       });
 
-      const inqList = Array.isArray(pp.inquiries) ? pp.inquiries : [];
+      const inqList = state.inquiries;
       $("mp-inquiries-list").innerHTML = inqList.length ? inqList.slice().reverse().map((q, revIdx) => {
         const realIdx = inqList.length - 1 - revIdx;
         const isClosed = q.status === "closed";
@@ -5914,7 +6305,6 @@
             photographerUid: state.user.uid,
             photographerHandle: state.profile.nickname || "photographer",
             inquiryId: q.id || null,
-            inquiryIdx: idx,
             inquiry: q,
             isPhotographer: true
           });
@@ -5970,6 +6360,8 @@
       try {
         const uid = state.user?.uid;
         if (uid) {
+          const chats = await getDocs(query(collection(db, "inquiries"), where("photographerUid", "==", uid)));
+          await Promise.all(chats.docs.map(d => deleteDoc(doc(db, "inquiries", d.id))));
           await deleteDoc(doc(db, "users", uid));
         }
         if (auth.currentUser) {
@@ -5987,7 +6379,7 @@
     }
 
     function ensurePp() {
-      if (!state.profile.publicPage) state.profile.publicPage = { portfolio: [], rewards: {}, inquiries: [] };
+      if (!state.profile.publicPage) state.profile.publicPage = { portfolio: [], rewards: {} };
       if (!Array.isArray(state.profile.publicPage.portfolio)) state.profile.publicPage.portfolio = [];
     }
 
@@ -6161,8 +6553,10 @@
     });
     cropCanvasEl.addEventListener("pointermove", (e) => {
       if (!cropState.dragging) return;
-      cropState.panX += e.clientX - cropState.lastX;
-      cropState.panY += e.clientY - cropState.lastY;
+      // On phones the canvas is drawn smaller than its real size, so scale the drag to match the finger
+      const dragScale = phoneMq.matches ? cropCanvasEl.width / cropCanvasEl.getBoundingClientRect().width : 1;
+      cropState.panX += (e.clientX - cropState.lastX) * dragScale;
+      cropState.panY += (e.clientY - cropState.lastY) * dragScale;
       cropState.lastX = e.clientX;
       cropState.lastY = e.clientY;
       drawCropCanvas();
@@ -6577,7 +6971,7 @@
           $("php-send-inq").onclick = async () => {
             const noteText = $("php-note").value.trim();
             const shootDate = $("php-date").value;
-            const inqId = `inq_${Date.now()}`;
+            const inqId = newInquiryId();
             const inq = {
               id: inqId,
               fromUid: state.user?.uid || "",
@@ -6595,40 +6989,18 @@
               createdAt: Date.now(),
               messages: []
             };
-            if (!state.user) {
-              sessionStorage.setItem("pending_inquiry", JSON.stringify({
-                photographerUid: ph.id,
-                photographerHandle: handle,
-                inq
-              }));
-              sessionStorage.setItem("force_client_onboarding", "1");
-              closeModal("m-ph-profile");
-              window.location.hash = "#/auth";
-              toast("Sign in to send your quote request");
-              return;
-            }
             const btn = $("php-send-inq");
             btn.disabled = true; btn.textContent = "Sending...";
-            if (noteText) {
-              inq.messages = [{
-                senderUid: state.user.uid,
-                senderHandle: state.profile?.nickname || "client",
-                text: noteText,
-                at: Date.now()
-              }];
-            }
             try {
-              const targetRef = doc(db, "users", ph.id);
-              const snap = await getDoc(targetRef);
-              const existingPp = snap.exists() ? (snap.data().publicPage || {}) : {};
-              const nextInq = [...(existingPp.inquiries || []), inq];
-              await setDoc(targetRef, { publicPage: { ...existingPp, inquiries: nextInq } }, { merge: true });
-              if (ph.id === state.user.uid) state.profile.publicPage.inquiries = nextInq;
+              if (await needsClientSignup()) { saveInquiryAndSignUp(ph.id, handle, inq); return; }
+              inq.fromHandle = state.profile.nickname || "client";
+              if (noteText) inq.messages = [{ senderUid: state.user.uid, senderHandle: inq.fromHandle, text: noteText, at: Date.now() }];
+              await sendInquiry(ph.id, inq);
               closeModal("m-ph-profile");
               toast("Quote request sent!");
             } catch (e) {
-              console.error(e);
-              toast("Could not send request");
+              toast(inquiryErrorText(e));
+            } finally {
               btn.disabled = false; btn.textContent = "Request Quote";
             }
           };
@@ -6641,7 +7013,7 @@
         const qText = $("php-quick-q").value.trim();
         if (!qText) { $("php-quick-q").focus(); return; }
         const inq = {
-          id: `inq_${Date.now()}`,
+          id: newInquiryId(),
           fromUid: state.user?.uid || "",
           fromHandle: state.profile?.nickname || "client",
           photographerUid: ph.id,
@@ -6656,32 +7028,17 @@
           createdAt: Date.now(),
           messages: []
         };
-        if (!state.user) {
-          sessionStorage.setItem("pending_inquiry", JSON.stringify({
-            photographerUid: ph.id,
-            photographerHandle: handle,
-            inq
-          }));
-          sessionStorage.setItem("force_client_onboarding", "1");
-          closeModal("m-ph-profile");
-          window.location.hash = "#/auth";
-          toast("Sign in to send your question");
-          return;
-        }
         const btn = $("php-quick-send");
         btn.disabled = true; btn.textContent = "...";
-        inq.messages = [{ senderUid: state.user.uid, senderHandle: state.profile?.nickname || "client", text: qText, at: Date.now() }];
         try {
-          const targetRef = doc(db, "users", ph.id);
-          const snap = await getDoc(targetRef);
-          const existingPp = snap.exists() ? (snap.data().publicPage || {}) : {};
-          const nextInq = [...(existingPp.inquiries || []), inq];
-          await setDoc(targetRef, { publicPage: { ...existingPp, inquiries: nextInq } }, { merge: true });
-          if (ph.id === state.user.uid) state.profile.publicPage.inquiries = nextInq;
+          if (await needsClientSignup()) { saveInquiryAndSignUp(ph.id, handle, inq); return; }
+          inq.fromHandle = state.profile.nickname || "client";
+          inq.messages = [{ senderUid: state.user.uid, senderHandle: inq.fromHandle, text: qText, at: Date.now() }];
+          await sendInquiry(ph.id, inq);
           $("php-quick-q").value = "";
           toast("Question sent!");
         } catch (e) {
-          toast("Could not send question");
+          toast(inquiryErrorText(e));
         } finally {
           btn.disabled = false; btn.textContent = "Send";
         }
@@ -6723,7 +7080,6 @@
       photographerUid: null,
       photographerHandle: "",
       inquiryId: null,
-      inquiryIdx: -1,
       inquiry: null,
       isPhotographer: false,
       showLocEditor: false
@@ -6755,13 +7111,13 @@
       return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s)}`;
     }
 
-    function openInquiryChat({ photographerUid, photographerHandle, inquiryId, inquiryIdx, inquiry, isPhotographer }) {
+    function openInquiryChat({ photographerUid, photographerHandle, inquiryId, inquiry, isPhotographer, isDraft = false }) {
       chatState.photographerUid = photographerUid;
       chatState.photographerHandle = photographerHandle || "photographer";
       chatState.inquiryId = inquiryId || inquiry?.id || null;
-      chatState.inquiryIdx = typeof inquiryIdx === "number" ? inquiryIdx : -1;
       chatState.inquiry = inquiry;
       chatState.isPhotographer = Boolean(isPhotographer);
+      chatState.isDraft = isDraft;
       chatState.showLocEditor = false;
       renderInquiryChat();
       openModal("m-chat");
@@ -6888,45 +7244,57 @@
             text: txt,
             at: Date.now()
           };
-          await persistInquiryUpdate(inqq => {
+          if (chatState.isDraft) {
+            // First message: this is what creates the conversation
+            const sendBtn = $("chat-send-btn");
+            sendBtn.disabled = true;
+            const first = { ...chatState.inquiry, note: txt, messages: [newMsg], createdAt: Date.now() };
+            try {
+              const saved = await sendInquiry(chatState.photographerUid, first);
+              chatState.isDraft = false;
+              chatState.inquiry = saved;
+              chatState.inquiryId = saved.id;
+              renderInquiryChat();
+              toast("Message sent!");
+              if (window.location.hash.startsWith("#/messages")) loadAndRenderClientMessages();
+            } catch (e) {
+              $("chat-msg-input").value = txt;
+              sendBtn.disabled = false;
+              toast(inquiryErrorText(e));
+            }
+            return;
+          }
+          const ok = await persistInquiryUpdate(inqq => {
             const nextMsgs = [...normalizeInquiryMessages(inqq), newMsg];
-            return { ...inqq, messages: nextMsgs, status: inqq.status === "closed" ? "closed" : "replied" };
+            return { ...inqq, messages: nextMsgs, status: inqq.status === "closed" ? "closed" : (chatState.isPhotographer ? "replied" : "open") };
           });
+          if (!ok && $("chat-msg-input")) $("chat-msg-input").value = txt;
         };
         $("chat-send-btn").onclick = sendNow;
-        $("chat-msg-input").onkeydown = (e) => { if (e.key === "Enter") sendNow(); };
+        $("chat-msg-input").onkeydown = (e) => { if (e.key === "Enter" && !$("chat-send-btn").disabled) sendNow(); };
       }
     }
 
     async function persistInquiryUpdate(updater) {
-      const targetRef = doc(db, "users", chatState.photographerUid);
+      const targetRef = doc(db, "inquiries", chatState.inquiryId);
       try {
         const snap = await getDoc(targetRef);
-        if (!snap.exists()) return;
-        const data = snap.data();
-        const pp = data.publicPage || {};
-        const arr = Array.isArray(pp.inquiries) ? [...pp.inquiries] : [];
-        let idx = -1;
-        if (chatState.inquiryId) idx = arr.findIndex(x => x.id === chatState.inquiryId);
-        if (idx === -1 && chatState.inquiryIdx >= 0 && chatState.inquiryIdx < arr.length) idx = chatState.inquiryIdx;
-        if (idx === -1 && chatState.inquiry?.createdAt) idx = arr.findIndex(x => x.createdAt === chatState.inquiry.createdAt && x.fromUid === chatState.inquiry.fromUid);
-        if (idx === -1) return;
-
-        const updated = updater(arr[idx]);
-        arr[idx] = updated;
-        await setDoc(targetRef, { publicPage: { ...pp, inquiries: arr } }, { merge: true });
+        if (!snap.exists()) throw new Error("Chat not found");
+        const updated = updater({ ...snap.data(), id: snap.id });
+        await setDoc(targetRef, updated, { merge: true });
         chatState.inquiry = updated;
-        chatState.inquiryIdx = idx;
 
-        if (chatState.photographerUid === state.user.uid) {
-          state.profile.publicPage.inquiries = arr;
-          if (state.studioTab === "mypage") renderMyPageEditor();
+        const mine = state.inquiries.findIndex(q => q.id === updated.id);
+        if (mine !== -1) {
+          state.inquiries[mine] = updated;
+          if (state.profile?.role === "photographer") renderStudio();
         }
         renderInquiryChat();
         if (window.location.hash.startsWith("#/messages")) loadAndRenderClientMessages();
+        return true;
       } catch (e) {
-        console.error(e);
-        toast("Could not update chat");
+        toast(inquiryErrorText(e));
+        return false;
       }
     }
 
@@ -6935,19 +7303,15 @@
       listEl.innerHTML = `<div class="mono" style="padding:36px; text-align:center; color:var(--ink-3);">Loading messages...</div>`;
       const threads = [];
       try {
-        const snap = await getDocs(query(collection(db, "users"), where("role", "==", "photographer")));
+        const snap = await getDocs(query(collection(db, "inquiries"), where("fromUid", "==", state.user.uid)));
         snap.docs.forEach(d => {
-          const data = d.data();
-          const phHandle = data.nickname || "photographer";
-          const inqs = data.publicPage?.inquiries || [];
-          inqs.forEach((q, idx) => {
-            if (q.fromUid === state.user?.uid) {
-              threads.push({ photographerUid: d.id, photographerHandle: phHandle, inquiry: q, inquiryIdx: idx });
-            }
-          });
+          const q = { ...d.data(), id: d.id };
+          threads.push({ photographerUid: q.photographerUid, photographerHandle: q.photographerHandle || "photographer", inquiry: q });
         });
       } catch (e) {
         console.error(e);
+        listEl.innerHTML = `<div class="mono" style="padding:36px; text-align:center; color:var(--danger);">${e?.code === "permission-denied" ? "Messages are blocked by database permissions." : "Could not load your messages. Please refresh."}</div>`;
+        return;
       }
 
       threads.sort((a, b) => (b.inquiry.createdAt || 0) - (a.inquiry.createdAt || 0));
@@ -6979,7 +7343,6 @@
             photographerUid: t.photographerUid,
             photographerHandle: t.photographerHandle,
             inquiryId: t.inquiry.id || null,
-            inquiryIdx: t.inquiryIdx,
             inquiry: t.inquiry,
             isPhotographer: false
           });
@@ -7092,10 +7455,15 @@
           if (isGuest && gId) {
             showView("view-guest-invite");
             startTypewriter(params.get("msg"), params.get("from"));
-          } else if (path === "#/email-auth") {
-            showView("view-email-auth");
           } else {
-            showView("view-auth");
+            const messaging = Boolean(sessionStorage.getItem("pending_inquiry"));
+            $("auth-title").textContent = messaging ? "Create a client account" : "Sign in to folio";
+            if (path === "#/email-auth") {
+              showView("view-email-auth");
+              if (messaging && $("auth-mode-toggle").textContent === "Create account") $("auth-mode-toggle").click();
+            } else {
+              showView("view-auth");
+            }
           }
           return;
         }
@@ -7110,12 +7478,23 @@
           }
           return;
         }
+        if (sessionStorage.getItem("pending_inquiry") && isPendingInquiryToSelf()) {
+          if (confirm("This message is for your own page, and you're signed in as its photographer. Sign out and use a client account to send it?")) {
+            setTimeout(switchToClientAccount, 0); // after this route finishes
+            return;
+          }
+          sessionStorage.removeItem("pending_inquiry");
+          sessionStorage.removeItem("force_client_onboarding");
+        }
         if (sessionStorage.getItem("pending_inquiry")) {
-          const sent = await flushPendingInquiry();
-          if (sent) {
+          const tourFirst = state.profile.role === "client" && !localStorage.getItem(tourDoneKey("client"));
+          if (tourFirst) {
+            state._justSignedIn = true; // go to the vault and run the tour; closing it opens the message
+          } else {
             state._justSignedIn = false;
-            window.location.hash = "#/messages";
+            if (window.location.hash !== "#/messages") history.replaceState(null, "", "#/messages");
             showView("view-messages");
+            await openPendingInquiry();
             await loadAndRenderClientMessages();
             return;
           }
@@ -7131,6 +7510,7 @@
           if (state.profile.role === "photographer") {
             const snap = await getDocs(query(collection(db, "galleries"), where("ownerId", "==", state.user.uid)));
             state.galleries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            await loadPhotographerInquiries();
             renderStudio(); showView("view-studio");
             maybeAutoStartTour("photographer");
           } else {
@@ -7206,6 +7586,7 @@
         if (state.profile.role === "photographer") {
           const snap = await getDocs(query(collection(db, "galleries"), where("ownerId", "==", state.user.uid)));
           state.galleries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          await loadPhotographerInquiries();
           renderStudio(); showView("view-studio");
           maybeAutoStartTour("photographer");
         } else {
@@ -7226,6 +7607,48 @@
         if (e.target === bd) closeModal(bd.id);
       });
     });
+
+    // =============================================
+    // MOBILE BEHAVIOR (no effect on desktop)
+    // =============================================
+    // Help tips open on tap, close on the next tap anywhere
+    document.addEventListener("click", (e) => {
+      const tip = phoneMq.matches ? e.target.closest(".help-tip") : null;
+      document.querySelectorAll(".help-tip.tip-open").forEach(t => { if (t !== tip) t.classList.remove("tip-open"); });
+      if (tip) {
+        e.preventDefault();
+        tip.classList.toggle("tip-open");
+      }
+    });
+
+    // Lift pop-ups above the on-screen keyboard
+    if (window.visualViewport) {
+      const syncKeyboard = () => {
+        const vv = window.visualViewport;
+        const covered = touchMq.matches && vv.scale <= 1.01 ? window.innerHeight - vv.height - vv.offsetTop : 0;
+        document.documentElement.style.setProperty("--kb", `${covered > 80 ? Math.round(covered) : 0}px`);
+      };
+      window.visualViewport.addEventListener("resize", syncKeyboard);
+      window.visualViewport.addEventListener("scroll", syncKeyboard);
+    }
+
+    // Swipe left / right between photos in the full-screen viewer
+    let lbSwipe = null;
+    const lbStage = document.querySelector("#lightbox .lb-stage");
+    lbStage.addEventListener("touchstart", (e) => {
+      const zoomed = (window.visualViewport?.scale || 1) > 1.01;
+      const onNote = e.target.closest(".lb-pin-pop");
+      lbSwipe = e.touches.length === 1 && !zoomed && !onNote ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    }, { passive: true });
+    lbStage.addEventListener("touchend", (e) => {
+      if (!lbSwipe) return;
+      const dx = e.changedTouches[0].clientX - lbSwipe.x;
+      const dy = e.changedTouches[0].clientY - lbSwipe.y;
+      lbSwipe = null;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      $(dx < 0 ? "lb-next" : "lb-prev").click();
+    }, { passive: true });
+    lbStage.addEventListener("touchcancel", () => { lbSwipe = null; }, { passive: true });
 
     onAuthStateChanged(auth, user => { state.user = user; route(); });
     window.addEventListener("hashchange", route);
