@@ -2054,7 +2054,7 @@
   <!-- GUEST INVITE LANDING PAGE -->
   <section id="view-guest-invite" class="invite-landing hidden">
     <div class="invite-card">
-      <div class="eyebrow" style="margin-bottom:0;">shared gallery invite</div>
+      <div id="tw-eyebrow" class="eyebrow" style="margin-bottom:0;">shared gallery invite</div>
       <div class="typewriter-text"><span id="tw-output"></span><span id="tw-cursor" class="tw-cursor"></span></div>
       <div id="tw-sender" class="invite-sender">Sent by<span id="tw-sender-handle" class="invite-sender-pill">@friend</span></div>
       <div id="tw-cta" class="invite-cta">
@@ -2958,7 +2958,7 @@
       signOut,
       deleteUser
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, query, where, getDocs, arrayUnion } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, query, where, getDocs, getCountFromServer, arrayUnion } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const FIREBASE_API_KEY = "AIzaSyCZNk2YCtQvVXw15rLsSmxuzj5u0hzrUEw";
     const app = initializeApp({ apiKey: FIREBASE_API_KEY, authDomain: "folio-8129d.firebaseapp.com", projectId: "folio-8129d", storageBucket: "folio-8129d.firebasestorage.app", messagingSenderId: "1023735740432", appId: "1:1023735740432:web:6e8ee54c1c54cb1a663295" });
@@ -2983,6 +2983,7 @@
       activePicCount: 15,
       _mpPortSlotIdx: 0,
       perksTab: "perks",
+      referralCount: 0,
       onbHandleEdited: false,
       onbHandleAvailable: false,
       _handleCheckTimer: null
@@ -3428,7 +3429,73 @@
     }
 
     function getReferralCount() {
-      return Number(state.profile?.referrals || 0);
+      return Math.max(Number(state.profile?.referrals || 0), state.referralCount);
+    }
+
+    // Every new account saves who invited it, so count the photographers who named this one.
+    // Returns true when the number changed.
+    async function loadReferralCount() {
+      const nick = state.profile?.nickname;
+      if (!nick) return false;
+      try {
+        const before = getReferralCount();
+        const snap = await getCountFromServer(query(collection(db, "users"), where("referredBy", "==", nick), where("role", "==", "photographer")));
+        if (state.profile?.nickname !== nick) return false;
+        state.referralCount = snap.data().count;
+        return getReferralCount() !== before;
+      } catch (e) {
+        console.error("Could not count referrals:", e);
+        return false;
+      }
+    }
+
+    function goHome() {
+      window.location.hash = state.profile?.role === "photographer" ? "#/studio" : "#/client";
+    }
+
+    // Photographer invite link: #/join/<handle>
+    async function openPhotographerInvite(rawHandle) {
+      let handle = rawHandle;
+      try { handle = decodeURIComponent(rawHandle); } catch (e) {}
+      handle = normalizeHandle(handle);
+
+      if (state.user) await loadProfile();
+      if (state.profile?.role) {
+        sessionStorage.removeItem("pending_ref");
+        toast(state.profile.nickname === handle ? "This is your own invite link" : "You already have a folio account");
+        goHome();
+        return;
+      }
+
+      let name = `@${handle}`;
+      if (handle) {
+        try {
+          const snap = await getDocs(query(collection(db, "users"), where("nickname", "==", handle)));
+          const inviter = snap.docs.map(d => d.data()).find(u => u.role === "photographer");
+          if (inviter) name = String(inviter.name || "").trim().slice(0, 40) || name;
+          else handle = "";
+        } catch (e) {
+          console.error("Could not look up inviter:", e);
+        }
+      }
+
+      // The newest link wins over a client sign-up left over in this tab
+      sessionStorage.removeItem("pending_inquiry");
+      sessionStorage.removeItem("force_client_onboarding");
+      sessionStorage.setItem("pending_ref", handle);
+
+      if (state.user) {
+        showView("view-onboarding");
+        await prepareRoleOnboarding("photographer");
+        return;
+      }
+      showView("view-guest-invite");
+      if ($("guest-mode-toggle").textContent === "Create account") $("guest-mode-toggle").click();
+      startTypewriter(
+        handle ? `${name} is inviting you to sign up as a photographer on folio.` : "You're invited to sign up as a photographer on folio.",
+        handle,
+        true
+      );
     }
 
     function getVoteStorageKey() {
@@ -3459,7 +3526,7 @@
     function openPerksModal(highlightTier = null, initialTab = null) {
       const refs = getReferralCount();
       const nick = state.profile?.nickname || "studio";
-      const refUrl = `${location.origin}${location.pathname}#/auth?ref=${encodeURIComponent(nick)}`;
+      const refUrl = `${location.origin}${location.pathname}#/join/${encodeURIComponent(nick)}`;
       const votes = getLocalVotes();
       const cooldown = getVoteCooldownText();
       const lastVoteId = cooldown ? localStorage.getItem(getVoteIdStorageKey()) : null;
@@ -3481,7 +3548,7 @@
             <div class="perks-title">Founding Circle</div>
           </div>
           <div class="perks-header-right">
-            <div class="perks-status">${unlockedCount} of 3 unlocked</div>
+            <div class="perks-status">${refs} joined &middot; ${unlockedCount} of 3 unlocked</div>
             <button type="button" class="perks-close-btn" id="perks-close-x" aria-label="Close">&times;</button>
           </div>
         </div>
@@ -3493,7 +3560,7 @@
         </div>
 
         <div class="perks-link-row">
-          <div class="perks-link-text">${esc(refUrl)}</div>
+          <div class="perks-link-text">${esc(refUrl.replace(/^https?:\/\//, ""))}</div>
           <button type="button" class="perks-copy-btn" id="perks-copy-ref">Copy link</button>
         </div>
 
@@ -3559,7 +3626,7 @@
         setTimeout(() => {
           if ($("perks-copy-ref")) $("perks-copy-ref").textContent = "Copy link";
         }, 1500);
-        toast("Referral link copied!");
+        toast("Invite link copied!");
       };
       $("m-perks-content").querySelectorAll("[data-perks-tab]").forEach(btn => {
         btn.onclick = () => openPerksModal(null, btn.dataset.perksTab);
@@ -3579,6 +3646,9 @@
       });
 
       openModal("m-perks");
+      loadReferralCount().then(changed => {
+        if (changed && !$("m-perks").classList.contains("hidden")) openPerksModal();
+      });
     }
 
     function esc(s) {
@@ -3825,7 +3895,7 @@
       prog.classList.add("bars-slide-in");
     }
 
-    function startTypewriter(message, senderHandle) {
+    function startTypewriter(message, senderHandle, isPhotographerInvite = false) {
       clearInterval(state._twTimer);
       clearTimeout(state._twDelayTimer);
       const out = $("tw-output");
@@ -3833,6 +3903,9 @@
       const senderEl = $("tw-sender");
       const ctaEl = $("tw-cta");
 
+      $("tw-eyebrow").textContent = isPhotographerInvite ? "photographer invite" : "shared gallery invite";
+      $("btn-guest-google").textContent = isPhotographerInvite ? "Sign up with Google" : "Sign in with Google";
+      senderEl.classList.toggle("hidden", isPhotographerInvite && !senderHandle);
       out.textContent = "";
       $("guest-auth-err").textContent = "";
       $("guest-auth-note").textContent = "";
@@ -4545,6 +4618,7 @@
       state.profile = null;
       state.galleries = [];
       state.inquiries = [];
+      state.referralCount = 0;
       state.vault = [];
       state.invitedVault = [];
       state.activeGallery = null;
@@ -6058,15 +6132,18 @@
       route(); // show the client sign-up wording
     }
 
-    async function prepareClientOnlyOnboarding() {
-      state.onbRole = "client";
-      $("pick-client").classList.add("selected");
-      $("pick-photographer").classList.remove("selected");
+    // Skip the role question: message senders are clients, invited people are photographers
+    async function prepareRoleOnboarding(role) {
+      state.onbRole = role;
+      $("pick-client").classList.toggle("selected", role === "client");
+      $("pick-photographer").classList.toggle("selected", role === "photographer");
+      const ref = sessionStorage.getItem("pending_ref");
+      if (ref) $("onb-ref").value = `@${ref}`;
       $("onb-next-1").disabled = false;
-      playOnboardingBars("client");
+      playOnboardingBars(role);
       $("onb-1").classList.add("hidden");
       $("onb-2").classList.remove("hidden");
-      $("onb-back-2").classList.add("hidden");
+      $("onb-back-2").classList.toggle("hidden", role === "client");
       $("st-2").classList.add("active");
       $("onb-handle-status").textContent = "";
       $("onb-handle-status").className = "handle-status";
@@ -6095,11 +6172,12 @@
         return;
       }
       const isPh = state.onbRole === "photographer";
+      const referredBy = normalizeHandle($("onb-ref").value);
       const data = {
         role: state.onbRole,
         name: $("onb-name").value.trim() || nickname,
         nickname,
-        referredBy: $("onb-ref").value.trim().toLowerCase().replace(/^@/, ""),
+        referredBy: referredBy === nickname ? "" : referredBy,
         referrals: 0,
         payments: isPh ? { cashapp: $("onb-cash").value.trim(), venmo: $("onb-venmo").value.trim(), zelle: $("onb-zelle").value.trim() } : {},
         clientNotes: {}
@@ -6132,6 +6210,7 @@
       }
       await setDoc(doc(db, "users", state.user.uid), data, { merge: true });
       state.profile = data;
+      sessionStorage.removeItem("pending_ref");
 
       const pending = sessionStorage.getItem("pending_gallery_id");
       if (pending) {
@@ -7451,6 +7530,12 @@
           return;
         }
 
+        const inviteRef = path.startsWith("#/join/") ? path.slice(7) : (path === "#/auth" && params.get("ref")) || "";
+        if (inviteRef) {
+          await openPhotographerInvite(inviteRef);
+          return;
+        }
+
         if (!state.user) {
           if (isGuest && gId) {
             showView("view-guest-invite");
@@ -7472,7 +7557,9 @@
         if (!state.profile?.role) {
           showView("view-onboarding");
           if (sessionStorage.getItem("force_client_onboarding") === "1") {
-            await prepareClientOnlyOnboarding();
+            await prepareRoleOnboarding("client");
+          } else if (sessionStorage.getItem("pending_ref") !== null) {
+            await prepareRoleOnboarding("photographer");
           } else {
             $("onb-back-2").classList.remove("hidden");
           }
@@ -7511,6 +7598,7 @@
             const snap = await getDocs(query(collection(db, "galleries"), where("ownerId", "==", state.user.uid)));
             state.galleries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
             await loadPhotographerInquiries();
+            loadReferralCount();
             renderStudio(); showView("view-studio");
             maybeAutoStartTour("photographer");
           } else {
@@ -7587,6 +7675,7 @@
           const snap = await getDocs(query(collection(db, "galleries"), where("ownerId", "==", state.user.uid)));
           state.galleries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           await loadPhotographerInquiries();
+          loadReferralCount();
           renderStudio(); showView("view-studio");
           maybeAutoStartTour("photographer");
         } else {
