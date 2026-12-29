@@ -700,6 +700,13 @@
     .proj-detail-card { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 14px 16px; background: var(--bg-subtle); display: grid; gap: 10px; align-content: start; }
     .proj-detail-kv { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; border-bottom: 1px solid var(--line); padding-bottom: 7px; }
     .proj-detail-kv:last-child { border-bottom: none; padding-bottom: 0; }
+    .tag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+    .tag-cell { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+    .tag-cell img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 0.16s ease; }
+    .tag-cell::after { content: "✓"; position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: transparent; background: rgba(255,255,255,0.85); border: 1px solid rgba(0,0,0,0.12); }
+    .tag-cell.on { box-shadow: 0 0 0 2px var(--ink); border-color: var(--ink); }
+    .tag-cell.on::after { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .player-bar { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
     .proj-section-label { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.08em; }
 
     /* Before / After Slider */
@@ -841,6 +848,7 @@
 
     /* Centered Top Notifications */
     .toast {
+      pointer-events: none;
       position: fixed;
       top: 24px;
       left: 50%;
@@ -1297,6 +1305,7 @@
       transition: border-color 0.2s ease, background 0.2s ease;
     }
     .pm-mode-card.enabled { border-color: var(--ink-3); background: var(--bg); }
+    .pm-mode-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .pm-mode-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
     .pm-mode-head input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--ink); cursor: pointer; }
     .pm-mode-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; animation: softSwap 0.22s var(--ease) both; }
@@ -1851,6 +1860,7 @@
       .proj-meta { overflow-wrap: anywhere; }
       .proj-meta > span { min-width: 0; }
       .proj-tab { flex: 1 0 auto; justify-content: center; height: 38px; padding: 0 9px; gap: 5px; white-space: nowrap; }
+      .tab-word { display: none; }
       .proj-body { padding-bottom: calc(20px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
       .proj-details-grid { grid-template-columns: minmax(0, 1fr); }
       .proj-detail-kv > span:last-child { min-width: 0; text-align: right; overflow-wrap: anywhere; }
@@ -2174,6 +2184,7 @@
         <div style="display:grid; gap:8px; margin:14px 0;">
           <label class="reward-toggle"><span style="font-size:13px; font-weight:600;">Per Photo</span><input type="checkbox" id="onb-m-photo" checked /></label>
           <label class="reward-toggle"><span style="font-size:13px; font-weight:600;">Per Person / Team</span><input type="checkbox" id="onb-m-person" /></label>
+          <label class="reward-toggle"><span style="font-size:13px; font-weight:600;">One Player (base + per photo)</span><input type="checkbox" id="onb-m-player" /></label>
           <label class="reward-toggle"><span style="font-size:13px; font-weight:600;">Hourly / Event</span><input type="checkbox" id="onb-m-hourly" /></label>
           <label class="reward-toggle"><span style="font-size:13px; font-weight:600;">Flat Package</span><input type="checkbox" id="onb-m-flat" /></label>
         </div>
@@ -2447,6 +2458,20 @@
               </div>
             </div>
 
+            <div class="pm-mode-card" id="mp-m-player-card">
+              <label class="pm-mode-head">
+                <div>
+                  <div style="font-size:13px; font-weight:600;">One Player</div>
+                  <div class="mono" style="font-size:10.5px; color:var(--ink-2);">Sports, solo athlete</div>
+                </div>
+                <input type="checkbox" id="mp-m-player" />
+              </label>
+              <div class="pm-mode-fields hidden" id="mp-m-player-fields">
+                <div class="field"><label class="field-label">Base ($)</label><input id="mp-player-base" type="number" min="0" class="input mono" value="75" /></div>
+                <div class="field"><label class="field-label">$ / photo</label><input id="mp-player-rate" type="number" min="0" class="input mono" value="10" /></div>
+              </div>
+            </div>
+
             <div class="pm-mode-card" id="mp-m-hourly-card">
               <label class="pm-mode-head">
                 <div>
@@ -2650,7 +2675,7 @@
         <h2>Pricing &amp; Access</h2>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0;">
           <div class="field"><label class="field-label">Full Price ($)</label><input id="ng-price" type="number" class="input" value="250" /></div>
-          <div class="field"><label class="field-label">Guest Price ($) <span class="help-tip" data-tip="Amount friends or family pay to unlock a view-only download link shared by the client.">?</span></label><input id="ng-guest-price" type="number" class="input" value="10" /></div>
+          <div class="field"><label class="field-label">Guest Price ($) <span class="help-tip" data-tip="Amount friends or family pay to unlock a view-only download link shared by the client. Set 0 to make it free.">?</span></label><input id="ng-guest-price" type="number" class="input" value="10" /></div>
           <div class="field" style="grid-column:1/-1;"><label class="field-label">Watermark Text</label><input id="ng-wm" class="input mono" placeholder="folio" /></div>
         </div>
         <div style="display:flex; gap:10px;"><button id="ng-back-2" class="btn btn-secondary" style="flex:1;">Back</button><button id="ng-next-2" class="btn btn-primary" style="flex:1;">Next</button></div>
@@ -2759,7 +2784,7 @@
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0;">
         <div class="field" style="grid-column:1/-1;"><label class="field-label">Title</label><input id="ed-title" class="input" /></div>
         <div class="field"><label class="field-label">Full Price ($)</label><input id="ed-price" type="number" class="input" /></div>
-        <div class="field"><label class="field-label">Guest Price ($) <span class="help-tip" data-tip="Amount friends or family pay to unlock a view-only download link shared by the client.">?</span></label><input id="ed-guest-price" type="number" class="input" /></div>
+        <div class="field"><label class="field-label">Guest Price ($) <span class="help-tip" data-tip="Amount friends or family pay to unlock a view-only download link shared by the client. Set 0 to make it free.">?</span></label><input id="ed-guest-price" type="number" class="input" /></div>
         <div class="field" style="grid-column:1/-1;"><label class="field-label">Watermark Text</label><input id="ed-wm" class="input mono" /></div>
         <div class="field" style="grid-column:1/-1;">
           <label class="field-label">Watermark Style</label>
@@ -2958,7 +2983,7 @@
       signOut,
       deleteUser
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, query, where, getDocs, getCountFromServer, arrayUnion } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, query, where, getDocs, getCountFromServer, arrayUnion, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const FIREBASE_API_KEY = "AIzaSyCZNk2YCtQvVXw15rLsSmxuzj5u0hzrUEw";
     const app = initializeApp({ apiKey: FIREBASE_API_KEY, authDomain: "folio-8129d.firebaseapp.com", projectId: "folio-8129d", storageBucket: "folio-8129d.firebasestorage.app", messagingSenderId: "1023735740432", appId: "1:1023735740432:web:6e8ee54c1c54cb1a663295" });
@@ -2970,7 +2995,7 @@
       tweakFilter: "open", tweakGalleryFilter: "all", clientSearch: "",
       galleries: [], inquiries: [], vault: [], invitedVault: [], activeGallery: null, activeFolder: "all",
       onbRole: null, lbIdx: 0, pendingPin: null, activePinCtx: null, ngFiles: [], ngSourceMode: "upload", editId: null,
-      inviteGalleryId: null, projectGalleryId: null, projectTab: "tweaks", crmNick: null,
+      inviteGalleryId: null, projectGalleryId: null, projectTab: "tweaks", tagPlayerId: null, crmNick: null,
       compareMode: false, comparePicks: [], guestPayMode: false,
       sessionResolvedPhotoIds: new Set(),
       routing: false, prevHash: "", _payProgTimer: null, _justSignedIn: false,
@@ -3804,13 +3829,148 @@
       return hash.startsWith("#/gallery") && new URLSearchParams(qp).get("guest") === "1";
     }
 
+    // ---- Player split: g.players = [{ id, name, photoIds }], one price for each player ----
+    const playerPriceOf = g => Math.max(0, Number(g.playerPrice ?? 25) || 0);
+
+    function playerPhotos(g, pl) {
+      const ids = new Set(pl.photoIds || []);
+      return (g.photos || []).filter(p => ids.has(p.id));
+    }
+
+    // The same gallery cut down to one player, so the grid, viewer, payment and ZIP only see their photos.
+    // Read-only: never save photos from this copy.
+    function playerView(g, playerId) {
+      const pl = (g.players || []).find(x => x.id === playerId);
+      if (!pl) return null;
+      return { ...g, playerId, title: `${g.title} · ${pl.name}`, photos: playerPhotos(g, pl), guestPrice: playerPriceOf(g) };
+    }
+
+    // This viewer's request for what they're looking at. Full guest access also covers player links.
+    function myGuestRequest(g) {
+      const mine = (g.guestRequests || []).filter(r => r.uid === state.user?.uid && (!r.playerId || r.playerId === g.playerId));
+      return mine.find(r => r.status === "paid") || mine[0];
+    }
+
+    // 0 means free. Blank or missing falls back to the $10 default.
+    function guestPriceOf(value) {
+      const n = Number(String(value ?? "").trim() || 10);
+      return Number.isFinite(n) ? Math.max(0, n) : 10;
+    }
+
+    function guestStatus(g) {
+      if (guestPriceOf(g.guestPrice) === 0) return "paid"; // photographer made it free
+      return myGuestRequest(g)?.status || "preview";
+    }
+
+    const playerReqs = (g, status) => (g.guestRequests || []).filter(r => r.playerId && r.status === status);
+    const sumAmounts = reqs => reqs.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+
+    // "Jordan #12 · $25" for a player request, empty for a normal guest
+    function playerReqLabel(g, r) {
+      if (!r.playerId) return "";
+      const pl = (g.players || []).find(x => x.id === r.playerId);
+      return `${pl?.name || "Removed player"} · $${Number(r.amount) || 0}`;
+    }
+
+    // Approve or deny against the latest saved list, so requests that arrived since the page loaded are kept
+    async function settleGuestRequest(g, ri, approve) {
+      const r = g.guestRequests?.[ri];
+      if (!r) return false;
+      const ref = doc(db, "galleries", g.id);
+      try {
+        g.guestRequests = await runTransaction(db, async tx => {
+          const list = [...((await tx.get(ref)).data()?.guestRequests || [])];
+          const i = list.findIndex(x => x.uid === r.uid && x.createdAt === r.createdAt && x.playerId === r.playerId);
+          if (i !== -1) {
+            if (approve) list[i] = { ...list[i], status: "paid" };
+            else list.splice(i, 1);
+            tx.set(ref, { guestRequests: list }, { merge: true });
+          }
+          return list;
+        });
+        return true;
+      } catch (e) {
+        console.error(e);
+        toast("Could not update the request. Please try again.");
+        return false;
+      }
+    }
+
+    // The gallery's own client or its photographer. Anyone else with the link can only look and buy.
+    const canEditGallery = g => Boolean(state.user) && (g.ownerId === state.user.uid || g.clientUid === state.user.uid);
+
+    const driveThumb = id => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w1000`;
+
+    function resolvePin(p, idx) {
+      if (!p.pins?.[idx]) return;
+      p.pins[idx].resolved = true;
+      p.pins[idx].seenByClient = false;
+    }
+
+    function saveErrorText(e) {
+      if (e?.code === "unavailable" || e?.code === "deadline-exceeded") return "You're offline. That wasn't saved, please try again.";
+      if (e?.code === "permission-denied") return "You don't have permission to change this.";
+      return "That didn't save. Please try again.";
+    }
+
+    // Change photos on top of the latest saved copy, one save at a time, so a photographer and
+    // client working at once never erase each other's notes, favorites or revisions.
+    let photoQueue = Promise.resolve();
+    function changePhotos(g, change, extra = {}) {
+      const run = async () => {
+        const ref = doc(db, "galleries", g.id);
+        try {
+          g.photos = await runTransaction(db, async tx => {
+            const list = (await tx.get(ref)).data()?.photos || [];
+            const next = change(list) || list;
+            tx.set(ref, { ...extra, photos: next }, { merge: true });
+            return next;
+          });
+          return true;
+        } catch (e) {
+          console.error("Could not save photos:", e);
+          toast(saveErrorText(e));
+          return false;
+        }
+      };
+      const result = photoQueue.then(run);
+      photoQueue = result;
+      return result;
+    }
+    const changePhoto = (g, photoId, change, extra) => changePhotos(g, list => {
+      const p = list.find(x => x.id === photoId);
+      if (p) change(p);
+    }, extra);
+
+    async function saveRevision(g, photoId, file) {
+      const token = await ensureDriveToken();
+      if (!token) { toast("Google Drive access is required to upload revisions."); return false; }
+      try {
+        toast("Uploading full-res revision...");
+        if (!g.driveFolderId) g.driveFolderId = await createDriveFolder(g.title, token);
+        const up = await uploadFileToDrive(file, g.driveFolderId, token);
+        const preview = await compressImage(file);
+        return await changePhotos(g, list => {
+          const p = list.find(x => x.id === photoId);
+          if (!p) return;
+          p.revisedUrl = "";
+          // Firestore caps a gallery at 1 MB, so nearly-full galleries use Drive's own preview
+          p.revisedUrl = JSON.stringify(list).length + preview.length > 900000 ? driveThumb(up.driveFileId) : preview;
+          p.revisedDriveFileId = up.driveFileId;
+          p.revisedDriveDownloadUrl = up.driveDownloadUrl;
+          p.revisedOriginalName = up.originalName;
+        }, { driveFolderId: g.driveFolderId });
+      } catch (e) {
+        console.error(e);
+        toast(e?.message || "Could not upload the revision. Please try again.");
+        return false;
+      }
+    }
+
     function isUnlockedForViewer(g) {
       if (!g) return false;
       if (g.ownerId === state.user?.uid) return true;
-      if (isCurrentHashGuest()) {
-        const myReq = (g.guestRequests || []).find(r => r.uid === state.user?.uid);
-        return myReq?.status === "paid";
-      }
+      if (isCurrentHashGuest()) return guestStatus(g) === "paid";
       return g.paymentStatus === "paid";
     }
 
@@ -4200,6 +4360,150 @@
       }
     }
 
+    async function savePlayers(g) {
+      try {
+        await setDoc(doc(db, "galleries", g.id), { players: g.players || [], playerPrice: playerPriceOf(g) }, { merge: true });
+        return true;
+      } catch (e) {
+        console.error(e);
+        toast("Could not save players. Please try again.");
+        return false;
+      }
+    }
+
+    function playerLink(g, pl) {
+      const q = new URLSearchParams({
+        id: g.id, s: slugifyTitle(g.title), guest: "1", player: pl.id,
+        from: state.profile?.nickname || "photographer",
+        msg: `Your photos from ${g.title} are ready.`.slice(0, 120)
+      });
+      return `${location.origin}${location.pathname}#/gallery?${q}`;
+    }
+
+    function playersTabHtml(g) {
+      const photos = g.photos || [];
+      const players = g.players || [];
+      const pl = players.find(x => x.id === state.tagPlayerId);
+
+      if (pl) {
+        const on = new Set(pl.photoIds || []);
+        const next = players[players.indexOf(pl) + 1];
+        return `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+            <div style="min-width:0;">
+              <div style="font-weight:700; font-size:15px; overflow-wrap:anywhere;">${esc(pl.name)}</div>
+              <div class="mono" style="font-size:11px; color:var(--ink-2);"><span id="tag-count">${playerPhotos(g, pl).length}</span> selected · tap their photos</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              ${next ? `<button type="button" class="btn btn-secondary btn-sm" data-tag-open="${esc(next.id)}">Next player</button>` : ""}
+              <button type="button" class="btn btn-primary btn-sm" data-tag-open="">Done</button>
+            </div>
+          </div>
+          <div class="tag-grid">${photos.map((p, i) => `
+            <button type="button" class="tag-cell ${on.has(p.id) ? "on" : ""}" data-tag-photo="${esc(p.id)}" aria-label="Photo ${i + 1}" aria-pressed="${on.has(p.id)}"><img src="${p.revisedUrl || p.url}" alt="" loading="lazy" /></button>`).join("")}</div>`;
+      }
+
+      const tagged = new Set(players.flatMap(x => x.photoIds || []));
+      const untagged = photos.filter(p => !tagged.has(p.id)).length;
+      return `
+        <div class="player-bar">
+          <div class="field" style="flex:1 1 130px;"><label class="field-label" for="pl-names">Add players</label><input id="pl-names" class="input" placeholder="Jordan #12, Sam #4..." /></div>
+          <button type="button" class="btn btn-primary" id="pl-add">Add</button>
+          <div class="field" style="flex:0 0 84px;"><label class="field-label" for="pl-price">$ / player</label><input id="pl-price" type="number" min="0" class="input mono" value="${playerPriceOf(g)}" /></div>
+        </div>
+        ${players.length ? `
+        <div class="row-list">${players.map(x => {
+          const n = playerPhotos(g, x).length;
+          const reqs = (g.guestRequests || []).map((r, ri) => ({ r, ri })).filter(o => o.r.playerId === x.id);
+          const wait = reqs.find(o => o.r.status !== "paid");
+          return `
+          <div class="proj-row">
+            <div style="min-width:0;">
+              <div style="font-weight:600; font-size:13px; overflow-wrap:anywhere;">${esc(x.name)}${reqs.some(o => o.r.status === "paid") ? ` <span class="badge badge-paid" style="margin-left:4px;">paid</span>` : ""}</div>
+              <div class="mono" style="font-size:11px; color:var(--ink-2);">${n} photo${n === 1 ? "" : "s"}${wait ? ` · @${esc(wait.r.nickname || "guest")} says they paid $${Number(wait.r.amount) || 0}` : ""}</div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              ${wait ? `<button type="button" class="btn btn-primary btn-sm" data-proj-approve-guest="${wait.ri}">Approve</button>` : ""}
+              <button type="button" class="btn ${n ? "btn-secondary" : "btn-primary"} btn-sm" data-tag-open="${esc(x.id)}">Pick photos</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-pl-link="${esc(x.id)}" ${n ? "" : "disabled"}>Copy link</button>
+              <button type="button" class="btn btn-danger btn-sm" data-pl-del="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">×</button>
+            </div>
+          </div>`;
+        }).join("")}</div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px;">
+          <span class="mono" style="font-size:11px; color:var(--ink-3);">${untagged ? `${untagged} photo${untagged === 1 ? "" : "s"} not picked for anyone` : "Every photo has a player"}</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="pl-copy-all">Copy all links</button>
+        </div>` : `<div class="proj-empty">Shot a team? Add the players, pick each one's photos, and send them a link to buy just theirs.</div>`}`;
+    }
+
+    const tagSaveTimers = new Map(); // one per gallery, so quick taps become a single save
+
+    function wirePlayersTab(g) {
+      const root = $("m-project-content");
+      const redraw = () => openProjectModal(g.id, "players");
+
+      root.querySelectorAll("[data-tag-open]").forEach(b => b.onclick = () => {
+        state.tagPlayerId = b.dataset.tagOpen || null;
+        redraw();
+        root.querySelector(".proj-body").scrollTop = 0;
+      });
+      root.querySelectorAll("[data-tag-photo]").forEach(cell => cell.onclick = () => {
+        const pl = (g.players || []).find(x => x.id === state.tagPlayerId);
+        if (!pl) return;
+        const id = cell.dataset.tagPhoto;
+        const on = !pl.photoIds.includes(id);
+        pl.photoIds = on ? [...pl.photoIds, id] : pl.photoIds.filter(x => x !== id);
+        cell.classList.toggle("on", on);
+        cell.setAttribute("aria-pressed", on);
+        $("tag-count").textContent = playerPhotos(g, pl).length;
+        clearTimeout(tagSaveTimers.get(g.id));
+        tagSaveTimers.set(g.id, setTimeout(() => savePlayers(g), 500));
+      });
+
+      if (!$("pl-add")) return;
+      const add = async () => {
+        const names = $("pl-names").value.split(/[,;]/).map(s => s.trim().slice(0, 40)).filter(Boolean);
+        if (!names.length) { $("pl-names").focus(); return; }
+        g.players = [...(g.players || []), ...names.map(name => ({ id: crypto.randomUUID().slice(0, 8), name, photoIds: [] }))];
+        redraw();
+        $("pl-names").focus();
+        if (await savePlayers(g)) renderStudio();
+      };
+      $("pl-add").onclick = add;
+      $("pl-names").onkeydown = e => { if (e.key === "Enter") add(); };
+      // Pasting a roster with one name per line works too
+      $("pl-names").onpaste = e => {
+        const text = e.clipboardData?.getData("text") || "";
+        if (!/[\r\n]/.test(text)) return;
+        e.preventDefault();
+        const el = $("pl-names");
+        el.setRangeText(text.split(/[\r\n]+/).map(s => s.trim()).filter(Boolean).join(", "), el.selectionStart, el.selectionEnd, "end");
+      };
+      $("pl-price").onchange = async () => {
+        g.playerPrice = Math.max(0, Number($("pl-price").value) || 0);
+        $("pl-price").value = g.playerPrice;
+        if (await savePlayers(g)) toast(g.playerPrice ? "Player price saved" : "Player photos are now free");
+      };
+      root.querySelectorAll("[data-pl-link]").forEach(b => b.onclick = async () => {
+        const pl = g.players.find(x => x.id === b.dataset.plLink);
+        await navigator.clipboard.writeText(`Hey ${pl.name}, your photos from ${g.title} are ready on folio: ${playerLink(g, pl)}`);
+        toast(`${pl.name}'s link copied!`);
+      });
+      if ($("pl-copy-all")) $("pl-copy-all").onclick = async () => {
+        const ready = g.players.filter(x => playerPhotos(g, x).length);
+        if (!ready.length) { toast("Pick photos for a player first"); return; }
+        await navigator.clipboard.writeText(`Photos from ${g.title}:\n\n${ready.map(x => `${x.name}: ${playerLink(g, x)}`).join("\n\n")}`);
+        toast(`${ready.length} player link${ready.length === 1 ? "" : "s"} copied!`);
+      };
+      root.querySelectorAll("[data-pl-del]").forEach(b => b.onclick = async () => {
+        const pl = g.players.find(x => x.id === b.dataset.plDel);
+        if (!confirm(`Remove ${pl.name}? Their link will stop working. The photos stay in the gallery.`)) return;
+        g.players = g.players.filter(x => x !== pl);
+        redraw();
+        if (await savePlayers(g)) renderStudio();
+      });
+    }
+
     // COMPACT, TABBED PROJECT DETAIL MODAL
     function openProjectModal(galleryId, keepTab = null) {
       const g = state.galleries.find(x => x.id === galleryId);
@@ -4230,6 +4534,7 @@
         state.projectTab = keepTab;
       } else {
         state.projectTab = "details";
+        state.tagPlayerId = null;
       }
 
       const tab = state.projectTab;
@@ -4268,6 +4573,7 @@
           <div class="proj-row">
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; min-width:0;">
               <span class="mono" style="font-weight:600; font-size:13px;">@${esc(r.nickname || "guest")}</span>
+              ${r.playerId ? `<span style="font-size:12px; font-weight:600;">${esc(playerReqLabel(g, r))}</span>` : ""}
               <span style="font-size:12px; color:var(--ink-2);">${esc(r.note || "No note")}</span>
             </div>
             <div style="display:flex; gap:6px; align-items:center;">
@@ -4277,6 +4583,8 @@
             </div>
           </div>
         `).join("")}</div>` : `<div class="proj-empty">No guest access requests yet.</div>`;
+      } else if (tab === "players") {
+        tabContentHtml = playersTabHtml(g);
       } else {
         tabContentHtml = `
           <div class="proj-details-grid">
@@ -4329,7 +4637,7 @@
           <div class="proj-kpi"><span class="proj-kpi-label">Photos</span><span class="proj-kpi-val">${photos.length}</span></div>
           <div class="proj-kpi"><span class="proj-kpi-label">Favs</span><span class="proj-kpi-val">${favCount}</span></div>
           <div class="proj-kpi"><span class="proj-kpi-label">Guests <span class="help-tip" data-tip="Number of invited guests who have been approved/paid for access.">?</span></span><span class="proj-kpi-val">${paidGuests}</span></div>
-          <div class="proj-kpi"><span class="proj-kpi-label">Guest <span class="help-tip" data-tip="Price each invited guest pays to unlock and download this gallery.">?</span></span><span class="proj-kpi-val">$${Number(g.guestPrice || 10)}</span></div>
+          <div class="proj-kpi"><span class="proj-kpi-label">Guest <span class="help-tip" data-tip="Price each invited guest pays to unlock and download this gallery.">?</span></span><span class="proj-kpi-val">$${guestPriceOf(g.guestPrice)}</span></div>
           <div class="proj-kpi"><span class="proj-kpi-label">Tweaks</span><span class="proj-kpi-val">${openPins}/${resolvedPins}</span></div>
         </div>
 
@@ -4338,10 +4646,13 @@
             Details
           </button>
           <button type="button" class="proj-tab ${tab === "tweaks" ? "active" : ""}" data-proj-tab="tweaks">
-            Tweaks <span class="proj-tab-count ${openPins > 0 ? "alert" : ""}">${openPins > 0 ? `${openPins} open` : allPins.length}</span>
+            Tweaks <span class="proj-tab-count ${openPins > 0 ? "alert" : ""}">${openPins > 0 ? `${openPins}<span class="tab-word"> open</span>` : allPins.length}</span>
+          </button>
+          <button type="button" class="proj-tab ${tab === "players" ? "active" : ""}" data-proj-tab="players">
+            Players <span class="proj-tab-count">${(g.players || []).length}</span>
           </button>
           <button type="button" class="proj-tab ${tab === "guests" ? "active" : ""}" data-proj-tab="guests">
-            Guests <span class="proj-tab-count ${pendingGuests > 0 ? "alert" : ""}">${pendingGuests > 0 ? `${pendingGuests} pending` : guestRows.length}</span>
+            Guests <span class="proj-tab-count ${pendingGuests > 0 ? "alert" : ""}">${pendingGuests > 0 ? `${pendingGuests}<span class="tab-word"> pending</span>` : guestRows.length}</span>
           </button>
         </div>
 
@@ -4352,8 +4663,9 @@
 
       $("proj-close-x").onclick = () => closeModal("m-project");
       $("m-project-content").querySelectorAll("[data-proj-tab]").forEach(btn => {
-        btn.onclick = () => openProjectModal(g.id, btn.dataset.projTab);
+        btn.onclick = () => { state.tagPlayerId = null; openProjectModal(g.id, btn.dataset.projTab); };
       });
+      if (tab === "players") wirePlayersTab(g);
 
       if ($("proj-mark-paid")) {
         $("proj-mark-paid").onclick = async () => {
@@ -4384,19 +4696,17 @@
 
       $("m-project-content").querySelectorAll("[data-proj-approve-guest]").forEach(btn => {
         btn.onclick = async () => {
-          const ri = Number(btn.dataset.projApproveGuest);
-          g.guestRequests[ri].status = "paid";
-          await setDoc(doc(db, "galleries", g.id), { guestRequests: g.guestRequests }, { merge: true });
+          btn.disabled = true;
+          if (!await settleGuestRequest(g, Number(btn.dataset.projApproveGuest), true)) { btn.disabled = false; return; }
           renderStudio();
-          openProjectModal(g.id, "guests");
+          openProjectModal(g.id, tab);
           toast("Guest access approved");
         };
       });
       $("m-project-content").querySelectorAll("[data-proj-deny-guest]").forEach(btn => {
         btn.onclick = async () => {
-          const ri = Number(btn.dataset.projDenyGuest);
-          g.guestRequests.splice(ri, 1);
-          await setDoc(doc(db, "galleries", g.id), { guestRequests: g.guestRequests }, { merge: true });
+          btn.disabled = true;
+          if (!await settleGuestRequest(g, Number(btn.dataset.projDenyGuest), false)) { btn.disabled = false; return; }
           renderStudio();
           openProjectModal(g.id, "guests");
           toast("Request removed");
@@ -4408,11 +4718,8 @@
       $("m-project-content").querySelectorAll("[data-proj-res]").forEach(b => {
         b.onclick = async () => {
           const [pId, idx] = b.dataset.projRes.split("|");
-          const p = g.photos.find(x => x.id === pId);
-          if (!p || !p.pins[idx] || p.pins[idx].resolved) return;
-          p.pins[idx].resolved = true;
-          p.pins[idx].seenByClient = false;
-          await setDoc(doc(db, "galleries", g.id), { photos: g.photos }, { merge: true });
+          b.disabled = true;
+          if (!await changePhoto(g, pId, p => resolvePin(p, idx))) { b.disabled = false; return; }
           renderStudio();
           openProjectModal(g.id, "tweaks");
           toast("Tweak resolved");
@@ -4421,9 +4728,8 @@
       $("m-project-content").querySelectorAll("[data-proj-send]").forEach(b => {
         b.onclick = async () => {
           const [pId, idx, i] = b.dataset.projSend.split("|");
-          const p = g.photos.find(x => x.id === pId);
-          p.pins[idx].reply = $(`proj-in-${i}`).value;
-          await setDoc(doc(db, "galleries", g.id), { photos: g.photos }, { merge: true });
+          const reply = $(`proj-in-${i}`).value;
+          if (!await changePhoto(g, pId, p => { if (p.pins?.[idx]) p.pins[idx].reply = reply; })) return;
           renderStudio();
           openProjectModal(g.id, "tweaks");
           toast("Reply sent");
@@ -4433,8 +4739,7 @@
         btn.onclick = async () => {
           const pId = btn.dataset.projDelPhoto;
           if (!confirm("Delete this photo from the gallery?")) return;
-          g.photos = (g.photos || []).filter(x => x.id !== pId);
-          await setDoc(doc(db, "galleries", g.id), { photos: g.photos }, { merge: true });
+          if (!await changePhotos(g, list => list.filter(x => x.id !== pId))) return;
           renderStudio();
           openProjectModal(g.id, "tweaks");
           toast("Photo deleted");
@@ -4444,20 +4749,7 @@
         inp.onchange = async () => {
           const f = inp.files?.[0];
           if (!f) return;
-          const p = g.photos.find(x => x.id === inp.dataset.projRev);
-          if (!p) return;
-          toast("Uploading full-res revision...");
-          const revToken = await ensureDriveToken();
-          if (!revToken) { toast("Google Drive access is required to upload revisions."); return; }
-          if (!g.driveFolderId) {
-            g.driveFolderId = await createDriveFolder(g.title, revToken);
-          }
-          const revDrive = await uploadFileToDrive(f, g.driveFolderId, revToken);
-          p.revisedUrl = await compressImage(f);
-          p.revisedDriveFileId = revDrive.driveFileId;
-          p.revisedDriveDownloadUrl = revDrive.driveDownloadUrl;
-          p.revisedOriginalName = revDrive.originalName;
-          await setDoc(doc(db, "galleries", g.id), { driveFolderId: g.driveFolderId, photos: g.photos }, { merge: true });
+          if (!await saveRevision(g, inp.dataset.projRev, f)) return;
           renderStudio();
           openProjectModal(g.id, "tweaks");
           toast("Full-res revision uploaded");
@@ -4493,7 +4785,7 @@
       state.edWmStyle = g.watermarkStyle || "diagonal";
       $("ed-title").value = g.title || "";
       $("ed-price").value = g.price ?? 0;
-      $("ed-guest-price").value = g.guestPrice ?? 10;
+      $("ed-guest-price").value = guestPriceOf(g.guestPrice);
       $("ed-wm").value = g.watermarkText || "folio";
       syncEditWmStyles();
       openModal("m-edit");
@@ -4699,8 +4991,8 @@
       const p = photos[idx];
       const g = state.activeGallery;
       const isGuestView = isCurrentHashGuest();
-      const isClient = !isGuestView && state.profile?.role === "client";
-      const isOwner = g?.ownerId === state.user?.uid;
+      const isClient = !isGuestView && state.profile?.role === "client" && canEditGallery(g);
+      const isOwner = !isGuestView && g?.ownerId === state.user?.uid;
       const unlocked = isUnlockedForViewer(g);
 
       $("lb-img").src = p.revisedUrl || p.url;
@@ -4792,9 +5084,7 @@
       if (!ctx || !g) return;
       const p = g.photos.find(x => x.id === ctx.photoId);
       if (!p || !p.pins?.[ctx.pinIdx]) return;
-      p.pins[ctx.pinIdx].resolved = true;
-      p.pins[ctx.pinIdx].seenByClient = false;
-      await setDoc(doc(db, "galleries", g.id), { photos: g.photos }, { merge: true });
+      if (!await changePhoto(g, ctx.photoId, x => resolvePin(x, ctx.pinIdx))) return;
       $("lb-pin-pop").classList.add("hidden");
       openLightbox(state.lbIdx);
       toast("Tweak resolved");
@@ -4802,7 +5092,7 @@
 
     $("lb-img").onclick = (e) => {
       if (isCurrentHashGuest()) return;
-      if (state.profile?.role === "client") {
+      if (state.profile?.role === "client" && canEditGallery(state.activeGallery)) {
         const rect = $("lb-img").getBoundingClientRect();
         state.pendingPin = { photoId: state.activeGallery.photos[state.lbIdx].id, x: ((e.clientX - rect.left) / rect.width) * 100, y: ((e.clientY - rect.top) / rect.height) * 100 };
         openModal("m-pin");
@@ -4811,14 +5101,15 @@
     };
 
     $("lb-heart").onclick = async () => {
-      const p = state.activeGallery.photos[state.lbIdx];
-      p.favorited = !p.favorited;
+      const g = state.activeGallery;
+      const p = g.photos[state.lbIdx];
+      const fav = p.favorited = !p.favorited;
       $("lb-heart").classList.toggle("active", p.favorited);
       $("lb-heart-icon").textContent = p.favorited ? "♥" : "♡";
       $("lb-heart").classList.remove("anim-pop"); void $("lb-heart").offsetWidth; $("lb-heart").classList.add("anim-pop");
+      $("g-photos").dataset.gid = "";
       renderGalleryGrid();
-      await setDoc(doc(db, "galleries", state.activeGallery.id), { photos: state.activeGallery.photos }, { merge: true });
-      toast(p.favorited ? "Added to favorites" : "Removed from favorites");
+      if (await changePhoto(g, p.id, x => { x.favorited = fav; })) toast(fav ? "Added to favorites" : "Removed from favorites");
     };
 
     $("lb-ba").onclick = () => {
@@ -4854,9 +5145,12 @@
 
       const totalG = state.galleries.length;
       const paidG = state.galleries.filter(g => g.paymentStatus === "paid");
-      const rev = paidG.reduce((s, g) => s + Number(g.price || 0), 0);
-      const pendingG = state.galleries.filter(g => g.paymentStatus !== "paid");
-      const pendingAmt = pendingG.reduce((s, g) => s + Number(g.price || 0), 0);
+      const shootRev = paidG.reduce((s, g) => s + Number(g.price || 0), 0);
+      const rev = shootRev + state.galleries.reduce((s, g) => s + sumAmounts(playerReqs(g, "paid")), 0);
+      // A gallery sold player by player, with no main client, only owes what players say they've sent
+      const soldByPlayer = g => (g.players || []).length > 0 && !g.clientUid && g.paymentStatus === "unpaid";
+      const pendingG = state.galleries.filter(g => playerReqs(g, "pending").length || (g.paymentStatus !== "paid" && !soldByPlayer(g)));
+      const pendingAmt = pendingG.reduce((s, g) => s + sumAmounts(playerReqs(g, "pending")) + (g.paymentStatus === "paid" || soldByPlayer(g) ? 0 : Number(g.price || 0)), 0);
       const totalValue = rev + pendingAmt;
       const revPct = totalValue > 0 ? Math.round((rev / totalValue) * 100) : 0;
       const paidPct = totalG > 0 ? Math.round((paidG.length / totalG) * 100) : 0;
@@ -4928,7 +5222,7 @@
             <div class="row-card" style="background:#fff; border-color:var(--pending-border); padding:10px 14px;">
               <div>
                 <span class="mono" style="font-weight:600;">@${esc(req.nickname)}</span>
-                <span style="font-size:12px; color:var(--ink-2); margin-left:6px;">for "${esc(g.title)}" · Note: ${esc(req.note || "None")}</span>
+                <span style="font-size:12px; color:var(--ink-2); margin-left:6px;">for "${esc(g.title)}"${req.playerId ? ` · <strong>${esc(playerReqLabel(g, req))}</strong>` : ""} · Note: ${esc(req.note || "None")}</span>
               </div>
               <div style="display:flex; gap:6px;">
                 <button class="btn btn-primary btn-sm" data-approve-guest="${esc(g.id)}|${ri}">Approve</button>
@@ -4942,9 +5236,9 @@
             const [gId, ri] = btn.dataset.approveGuest.split("|");
             const target = state.galleries.find(x => x.id === gId);
             if (!target) return;
-            target.guestRequests[Number(ri)].status = "paid";
-            await setDoc(doc(db, "galleries", gId), { guestRequests: target.guestRequests }, { merge: true });
-            renderStudio(); toast("Guest access approved");
+            btn.disabled = true;
+            if (await settleGuestRequest(target, Number(ri), true)) { renderStudio(); toast("Guest access approved"); }
+            else btn.disabled = false;
           };
         });
         appBox.querySelectorAll("[data-deny-guest]").forEach(btn => {
@@ -4952,9 +5246,9 @@
             const [gId, ri] = btn.dataset.denyGuest.split("|");
             const target = state.galleries.find(x => x.id === gId);
             if (!target) return;
-            target.guestRequests.splice(Number(ri), 1);
-            await setDoc(doc(db, "galleries", gId), { guestRequests: target.guestRequests }, { merge: true });
-            renderStudio(); toast("Request removed");
+            btn.disabled = true;
+            if (await settleGuestRequest(target, Number(ri), false)) { renderStudio(); toast("Request removed"); }
+            else btn.disabled = false;
           };
         });
       } else {
@@ -4989,6 +5283,7 @@
                 <span>${g.photos?.length || 0} photos</span><span>·</span>
                 <span>${favCount} favs</span><span>·</span>
                 <span>${guestCount} guests</span>
+                ${(g.players || []).length ? `<span>·</span><span>${g.players.length} players</span>` : ""}
                 ${openPins ? `<span>·</span><span style="color:var(--pending-ink); font-weight:600;">${openPins} open tweaks</span>` : ""}
               </div>
               ${g.clientPaymentNote ? `<div class="mono" style="font-size:11px; color:var(--ok);">Note: ${esc(g.clientPaymentNote)}</div>` : ""}
@@ -5064,19 +5359,16 @@
         $("tweaks-list").querySelectorAll("[data-res]").forEach(b => b.onclick = async () => {
           const [gId, pId, idx] = b.dataset.res.split("|");
           const g = state.galleries.find(x => x.id === gId);
-          const p = g.photos.find(x => x.id === pId);
-          if (p.pins[idx].resolved) return;
-          p.pins[idx].resolved = true;
-          p.pins[idx].seenByClient = false;
-          await setDoc(doc(db, "galleries", gId), { photos: g.photos }, { merge: true });
+          if (g.photos.find(x => x.id === pId)?.pins?.[idx]?.resolved) return;
+          b.disabled = true;
+          if (!await changePhoto(g, pId, p => resolvePin(p, idx))) { b.disabled = false; return; }
           renderStudio(); showView("view-studio"); toast("Tweak resolved");
         });
         $("tweaks-list").querySelectorAll("[data-send]").forEach(b => b.onclick = async () => {
           const [gId, pId, idx, i] = b.dataset.send.split("|");
           const g = state.galleries.find(x => x.id === gId);
-          const p = g.photos.find(x => x.id === pId);
-          p.pins[idx].reply = $(`in-${i}`).value;
-          await setDoc(doc(db, "galleries", gId), { photos: g.photos }, { merge: true });
+          const reply = $(`in-${i}`).value;
+          if (!await changePhoto(g, pId, p => { if (p.pins?.[idx]) p.pins[idx].reply = reply; })) return;
           renderStudio(); toast("Reply sent");
         });
         $("tweaks-list").querySelectorAll("[data-del-photo]").forEach(btn => {
@@ -5085,8 +5377,7 @@
             const g = state.galleries.find(x => x.id === gId);
             if (!g) return;
             if (!confirm("Delete this photo from the gallery?")) return;
-            g.photos = (g.photos || []).filter(x => x.id !== pId);
-            await setDoc(doc(db, "galleries", gId), { photos: g.photos }, { merge: true });
+            if (!await changePhotos(g, list => list.filter(x => x.id !== pId))) return;
             renderStudio(); toast("Photo deleted");
           };
         });
@@ -5096,20 +5387,7 @@
             if (!f) return;
             const [gId, pId] = inp.dataset.rev.split("|");
             const g = state.galleries.find(x => x.id === gId);
-            const p = g?.photos.find(x => x.id === pId);
-            if (!p) return;
-            toast("Uploading full-res revision...");
-            const revToken = await ensureDriveToken();
-            if (!revToken) { toast("Google Drive access is required to upload revisions."); return; }
-            if (!g.driveFolderId) {
-              g.driveFolderId = await createDriveFolder(g.title, revToken);
-            }
-            const revDrive = await uploadFileToDrive(f, g.driveFolderId, revToken);
-            p.revisedUrl = await compressImage(f);
-            p.revisedDriveFileId = revDrive.driveFileId;
-            p.revisedDriveDownloadUrl = revDrive.driveDownloadUrl;
-            p.revisedOriginalName = revDrive.originalName;
-            await setDoc(doc(db, "galleries", gId), { driveFolderId: g.driveFolderId, photos: g.photos }, { merge: true });
+            if (!g || !await saveRevision(g, pId, f)) return;
             renderStudio(); toast("Full-res revision uploaded");
           };
         });
@@ -5125,7 +5403,7 @@
         });
         const allClients = Object.values(map);
         const repeatCount = allClients.filter(c => c.count > 1).length;
-        const avgSpend = paidG.length ? Math.round(rev / paidG.length) : 0;
+        const avgSpend = paidG.length ? Math.round(shootRev / paidG.length) : 0;
 
         $("cs-total").textContent = allClients.length;
         $("cs-repeat").textContent = repeatCount;
@@ -5202,6 +5480,13 @@
       }
     }
 
+    function invitedCards(g) {
+      const mine = (g.guestRequests || []).filter(r => r.uid === state.user?.uid);
+      const ids = new Set([...(state.profile?.playerLinks?.[g.id] || []), ...mine.map(r => r.playerId).filter(Boolean)]);
+      const views = [...ids].map(id => playerView(g, id)).filter(Boolean);
+      return ids.size && !mine.some(r => !r.playerId) ? views : [g, ...views];
+    }
+
     function renderVault() {
       const handleText = state.profile?.nickname ? `@${state.profile.nickname}` : "";
       $("vault-handle").textContent = handleText;
@@ -5228,14 +5513,14 @@
 
       const invSection = $("vault-invited-section");
       const invGrid = $("vault-invited-grid");
-      if (state.invitedVault.length) {
+      const invited = state.invitedVault.flatMap(invitedCards);
+      if (invited.length) {
         invSection.classList.remove("hidden");
-        invGrid.innerHTML = state.invitedVault.map(g => {
+        invGrid.innerHTML = invited.map(g => {
           const cover = g.photos?.[0]?.revisedUrl || g.photos?.[0]?.url || "";
-          const myReq = (g.guestRequests || []).find(r => r.uid === state.user?.uid);
-          const status = myReq?.status === "paid" ? "paid" : myReq?.status === "pending" ? "pending" : "preview";
+          const status = guestStatus(g);
           return `
-          <div class="g-card" style="cursor:pointer;" onclick="window.location.hash='#/gallery?id=${encodeURIComponent(g.id)}&guest=1'">
+          <div class="g-card" style="cursor:pointer;" onclick="window.location.hash='#/gallery?id=${encodeURIComponent(g.id)}&guest=1${g.playerId ? `&player=${encodeURIComponent(g.playerId)}` : ""}'">
             <div class="g-card-cover-wrap">
               ${cover ? `<img class="g-card-cover" src="${cover}" />` : ""}
             </div>
@@ -5244,7 +5529,7 @@
                 <strong style="font-size:17px;">${esc(g.title)}</strong>
                 <span class="badge ${status === 'paid' ? 'badge-paid' : status === 'pending' ? 'badge-pending' : 'badge-neutral'}">${status === 'paid' ? 'unlocked' : status === 'pending' ? 'pending' : 'preview'}</span>
               </div>
-              <div class="mono" style="font-size:11px; color:var(--ink-2);">${g.photos?.length || 0} photos · Guest access</div>
+              <div class="mono" style="font-size:11px; color:var(--ink-2);">${g.photos?.length || 0} photos · ${g.playerId ? "Your photos" : "Guest access"}</div>
             </div>
           </div>`;
         }).join("");
@@ -5256,9 +5541,9 @@
     function renderGuestGallery() {
       const g = state.activeGallery;
       if (!g) return;
-      const myReq = (g.guestRequests || []).find(r => r.uid === state.user?.uid);
-      const isPaid = myReq?.status === "paid";
-      const isPending = myReq?.status === "pending";
+      const status = guestStatus(g);
+      const isPaid = status === "paid";
+      const isPending = status === "pending";
 
       $("gg-title").textContent = g.title;
       $("gg-meta").textContent = `${g.photos?.length || 0} photos`;
@@ -5267,9 +5552,13 @@
 
       const dockBtn = $("gg-dock-action");
       dockBtn.classList.remove("pending-striped");
-      if (isPaid) {
+      if (g.playerId && !g.photos.length) {
+        dockBtn.disabled = true;
+        dockBtn.textContent = "Photos coming soon";
+        dockBtn.onclick = null;
+      } else if (isPaid) {
         dockBtn.disabled = false;
-        dockBtn.textContent = "Download Gallery";
+        dockBtn.textContent = g.playerId ? "Download Photos" : "Download Gallery";
         dockBtn.onclick = openDownloadModal;
       } else if (isPending) {
         dockBtn.disabled = true;
@@ -5278,7 +5567,7 @@
         dockBtn.onclick = null;
       } else {
         dockBtn.disabled = false;
-        dockBtn.textContent = `Pay $${g.guestPrice || 10} to Unlock`;
+        dockBtn.textContent = `Pay $${guestPriceOf(g.guestPrice)} to Unlock`;
         dockBtn.onclick = () => { state.guestPayMode = true; openPayModal(); };
       }
 
@@ -5301,6 +5590,7 @@
       const paid = g.paymentStatus === "paid";
       const pending = g.paymentStatus === "pending_confirmation";
       const photos = g.photos || [];
+      const canEdit = canEditGallery(g);
       const hasAnyUnseenResolved = photos.some(p => (p.pins || []).some(pin => pin.resolved && !pin.seenByClient));
 
       $("g-title").textContent = g.title;
@@ -5334,8 +5624,9 @@
       filtersEl.innerHTML = [
         ["all", "All"],
         ["favs", "Favorites"],
-        ["tweaks", "Tweaks"]
-      ].map(([k, l]) => `<button class="btn-ghost ${state.activeFolder === k ? 'active' : ''}" data-f="${k}">${l}</button>`).join("");
+        ["tweaks", "Tweaks"],
+        ...(g.players || []).filter(pl => playerPhotos(g, pl).length).map(pl => [`pl:${pl.id}`, pl.name])
+      ].map(([k, l]) => `<button class="btn-ghost ${state.activeFolder === k ? 'active' : ''}" data-f="${esc(k)}">${esc(l)}</button>`).join("");
       filtersEl.querySelectorAll("[data-f]").forEach(b => b.onclick = () => {
         state.activeFolder = b.dataset.f;
         filtersEl.querySelectorAll("[data-f]").forEach(x => x.classList.toggle("active", x.dataset.f === state.activeFolder));
@@ -5356,7 +5647,7 @@
           <div class="c-photo" data-idx="${idx}" data-fav="${p.favorited ? 1 : 0}" data-tweak="${hasOpenPin ? 1 : 0}" style="animation-delay:${Math.min(idx * 40, 400)}ms">
             <img src="${p.revisedUrl || p.url}" draggable="false" oncontextmenu="return false" />
             ${!paid && !isOwner ? cardWatermarkHtml(g.watermarkText, g.watermarkStyle) : ""}
-            ${showPendingPill ? `<div class="c-pending-pill">pending tweak</div>` : (showResolvedPill ? `<div class="c-resolved-pill">resolved ✓</div>` : `<button class="c-heart ${p.favorited ? 'active' : ''}" data-h="${idx}">${p.favorited ? '♥' : '♡'}</button>`)}
+            ${showPendingPill ? `<div class="c-pending-pill">pending tweak</div>` : (showResolvedPill ? `<div class="c-resolved-pill">resolved ✓</div>` : !canEdit ? "" : `<button class="c-heart ${p.favorited ? 'active' : ''}" data-h="${idx}">${p.favorited ? '♥' : '♡'}</button>`)}
             ${p.revisedUrl ? `<div class="c-rev-tag">Revised</div>` : ""}
             ${(p.pins || []).filter(pin => !pin.resolved).map(pin => `<div class="pin-dot" style="left:${pin.x}%; top:${pin.y}%;"></div>`).join("")}
           </div>`;
@@ -5371,18 +5662,18 @@
           e.stopPropagation();
           const idx = Number(btn.dataset.h);
           const p = g.photos[idx];
-          p.favorited = !p.favorited;
+          const fav = p.favorited = !p.favorited;
           btn.classList.toggle("active", p.favorited);
           btn.textContent = p.favorited ? "♥" : "♡";
           btn.closest(".c-photo").dataset.fav = p.favorited ? 1 : 0;
           btn.classList.remove("anim-pop"); void btn.offsetWidth; btn.classList.add("anim-pop");
           $("g-meta").textContent = `${g.photos.length} photos · ${g.photos.filter(x => x.favorited).length} favorites`;
           applyGridFilter();
-          await setDoc(doc(db, "galleries", g.id), { photos: g.photos }, { merge: true });
+          await changePhoto(g, p.id, x => { x.favorited = fav; });
         });
       }
 
-      if (isClient && hasAnyUnseenResolved) {
+      if (isClient && canEdit && hasAnyUnseenResolved) {
         photos.forEach(p => {
           const unseen = (p.pins || []).some(pin => pin.resolved && !pin.seenByClient);
           if (unseen) {
@@ -5390,15 +5681,18 @@
             p.pins.forEach(pin => { if (pin.resolved) pin.seenByClient = true; });
           }
         });
-        setDoc(doc(db, "galleries", g.id), { photos }, { merge: true }).catch(() => {});
+        changePhotos(g, list => { list.forEach(p => (p.pins || []).forEach(pin => { if (pin.resolved) pin.seenByClient = true; })); });
       }
 
       applyGridFilter();
     }
 
     function applyGridFilter() {
+      const photos = state.activeGallery?.photos || [];
+      const pl = (state.activeGallery?.players || []).find(x => `pl:${x.id}` === state.activeFolder);
       $("g-photos").querySelectorAll(".c-photo").forEach(el => {
         const match = state.activeFolder === "all" ||
+          (pl && pl.photoIds.includes(photos[Number(el.dataset.idx)]?.id)) ||
           (state.activeFolder === "favs" && el.dataset.fav === "1") ||
           (state.activeFolder === "tweaks" && el.dataset.tweak === "1");
         el.classList.toggle("fade-out", !match);
@@ -5413,7 +5707,7 @@
       const confirmBtn = $("pay-confirm");
       if (confirmBtn) { confirmBtn.disabled = false; confirmBtn.textContent = "I've Paid"; }
 
-      $("pay-title").textContent = state.guestPayMode ? `Pay $${g.guestPrice || 10} for Access` : `Pay $${g.price || 0}`;
+      $("pay-title").textContent = state.guestPayMode ? `Pay $${guestPriceOf(g.guestPrice)} for Access` : `Pay $${g.price || 0}`;
       $("pay-list").innerHTML = `<div class="mono" style="font-size:12px; color:var(--ink-3);">Loading payment methods...</div>`;
       openModal("m-pay");
 
@@ -5689,7 +5983,7 @@
             title,
             clientNickname: $("ng-client").value.trim().toLowerCase().replace(/^@/, ""),
             price: Number($("ng-price").value) || 0,
-            guestPrice: Number($("ng-guest-price").value) || 10,
+            guestPrice: guestPriceOf($("ng-guest-price").value),
             watermarkText: $("ng-wm").value.trim() || "folio",
             watermarkStyle: "diagonal",
             paymentStatus: "unpaid",
@@ -5732,6 +6026,10 @@
             pins: []
           });
         }
+        // Firestore caps a gallery at 1 MB. Big shoots use Drive's own previews instead of embedded ones.
+        if (photos.reduce((n, p) => n + p.url.length, 0) > 700000) {
+          photos.forEach(p => { p.url = driveThumb(p.driveFileId); });
+        }
         const gId = `gal_${Date.now()}`;
         const newG = {
           id: gId,
@@ -5739,7 +6037,7 @@
           title,
           clientNickname: $("ng-client").value.trim().toLowerCase().replace(/^@/, ""),
           price: Number($("ng-price").value) || 0,
-          guestPrice: Number($("ng-guest-price").value) || 10,
+          guestPrice: guestPriceOf($("ng-guest-price").value),
           watermarkText: $("ng-wm").value.trim() || "folio",
           watermarkStyle: "diagonal",
           paymentStatus: "unpaid",
@@ -5762,7 +6060,7 @@
       if (!g) return;
       g.title = $("ed-title").value.trim();
       g.price = Number($("ed-price").value);
-      g.guestPrice = Number($("ed-guest-price").value);
+      g.guestPrice = guestPriceOf($("ed-guest-price").value);
       g.watermarkText = $("ed-wm").value.trim() || "folio";
       g.watermarkStyle = state.edWmStyle || "diagonal";
       await setDoc(doc(db, "galleries", g.id), {
@@ -5785,9 +6083,12 @@
     $("pin-save").onclick = async () => {
       const txt = $("pin-input").value.trim();
       if (!txt || !state.pendingPin) return;
-      const p = state.activeGallery.photos.find(x => x.id === state.pendingPin.photoId);
-      p.pins = [...(p.pins || []), { x: state.pendingPin.x, y: state.pendingPin.y, text: txt, resolved: false, seenByClient: false }];
-      await setDoc(doc(db, "galleries", state.activeGallery.id), { photos: state.activeGallery.photos }, { merge: true });
+      const { photoId, x, y } = state.pendingPin;
+      const btn = $("pin-save");
+      btn.disabled = true;
+      const saved = await changePhoto(state.activeGallery, photoId, p => { p.pins = [...(p.pins || []), { x, y, text: txt, resolved: false, seenByClient: false }]; });
+      btn.disabled = false;
+      if (!saved) return; // keep the pop-up and their text
       $("pin-input").value = "";
       closeModal("m-pin");
       $("g-photos").dataset.gid = "";
@@ -5825,11 +6126,12 @@
             nickname: state.profile?.nickname || "guest",
             note: $("pay-note").value.trim(),
             status: "pending",
-            createdAt: Date.now()
+            createdAt: Date.now(),
+            ...(g.playerId ? { playerId: g.playerId, amount: g.guestPrice } : {})
           };
           const guestReqs = [...(g.guestRequests || []), req];
           await setDoc(doc(db, "galleries", g.id), {
-            guestRequests: guestReqs,
+            guestRequests: arrayUnion(req), // adds to the saved list, so teammates paying at once don't clash
             guestUids: arrayUnion(state.user.uid)
           }, { merge: true });
           g.guestRequests = guestReqs;
@@ -6196,6 +6498,7 @@
           pricingModes: {
             perPhoto: { enabled: Boolean($("onb-m-photo")?.checked), rate: 15, travel: 20 },
             perPerson: { enabled: Boolean($("onb-m-person")?.checked), base: 120, perPerson: 15 },
+            player: { enabled: Boolean($("onb-m-player")?.checked), base: 75, rate: 10 },
             hourly: { enabled: Boolean($("onb-m-hourly")?.checked), rate: 120, minHours: 2 },
             flat: { enabled: Boolean($("onb-m-flat")?.checked), name: "Standard Package", price: 180 }
           },
@@ -6215,6 +6518,7 @@
       const pending = sessionStorage.getItem("pending_gallery_id");
       if (pending) {
         sessionStorage.removeItem("pending_gallery_id");
+        state._justSignedIn = false;
         window.location.hash = pending;
         route();
       } else {
@@ -6259,6 +6563,7 @@
       const legacyTravel = pp.travelFee ?? 20;
       const mPhoto = pm.perPhoto || { enabled: true, rate: legacyPerPic, travel: legacyTravel };
       const mPerson = pm.perPerson || { enabled: false, base: 120, perPerson: 15 };
+      const mPlayer = pm.player || { enabled: false, base: 75, rate: 10 };
       const mHourly = pm.hourly || { enabled: false, rate: 120, minHours: 2 };
       const mFlat = pm.flat || { enabled: false, name: "Standard Package", price: 180 };
 
@@ -6268,6 +6573,9 @@
       $("mp-m-person").checked = Boolean(mPerson.enabled);
       $("mp-team-base").value = mPerson.base ?? 120;
       $("mp-team-per").value = mPerson.perPerson ?? 15;
+      $("mp-m-player").checked = Boolean(mPlayer.enabled);
+      $("mp-player-base").value = mPlayer.base ?? 75;
+      $("mp-player-rate").value = mPlayer.rate ?? 10;
       $("mp-m-hourly").checked = Boolean(mHourly.enabled);
       $("mp-hourly-rate").value = mHourly.rate ?? 120;
       $("mp-hourly-min").value = mHourly.minHours ?? 2;
@@ -6286,6 +6594,7 @@
       };
       wireMode("mp-m-photo", "mp-m-photo-card", "mp-m-photo-fields");
       wireMode("mp-m-person", "mp-m-person-card", "mp-m-person-fields");
+      wireMode("mp-m-player", "mp-m-player-card", "mp-m-player-fields");
       wireMode("mp-m-hourly", "mp-m-hourly-card", "mp-m-hourly-fields");
       wireMode("mp-m-flat", "mp-m-flat-card", "mp-m-flat-fields");
 
@@ -6341,7 +6650,7 @@
         btn.onclick = (e) => {
           e.stopPropagation();
           const idx = Number(btn.dataset.pdel);
-          ensurePp();
+          collectMyPageInputs();
           state.profile.publicPage.portfolio.splice(idx, 1);
           renderMyPageEditor();
         };
@@ -6483,6 +6792,7 @@
       pp.pricingModes = {
         perPhoto: { enabled: $("mp-m-photo").checked, rate: Math.max(0, Number($("mp-price-per-pic").value) || 0), travel: Math.max(0, Number($("mp-travel-fee").value) || 0) },
         perPerson: { enabled: $("mp-m-person").checked, base: Math.max(0, Number($("mp-team-base").value) || 0), perPerson: Math.max(0, Number($("mp-team-per").value) || 0) },
+        player: { enabled: $("mp-m-player").checked, base: Math.max(0, Number($("mp-player-base").value) || 0), rate: Math.max(0, Number($("mp-player-rate").value) || 0) },
         hourly: { enabled: $("mp-m-hourly").checked, rate: Math.max(0, Number($("mp-hourly-rate").value) || 0), minHours: Math.max(1, Number($("mp-hourly-min").value) || 1) },
         flat: { enabled: $("mp-m-flat").checked, name: $("mp-flat-name").value.trim() || "Standard Package", price: Math.max(0, Number($("mp-flat-price").value) || 0) }
       };
@@ -6663,7 +6973,7 @@
 
       ctx.drawImage(img, dx, dy, dw, dh);
       const dataUrl = out.toDataURL("image/jpeg", mode === "avatar" ? 0.72 : 0.68);
-      ensurePp();
+      collectMyPageInputs();
       if (mode === "avatar") state.profile.publicPage.avatar = dataUrl;
       else state.profile.publicPage.banner = dataUrl;
       closeModal("m-crop");
@@ -6685,8 +6995,12 @@
     $("mp-port-file").onchange = async (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
-      ensurePp();
-      const url = await compressImage(f, 700, 0.65);
+      let url = await compressImage(f, 700, 0.65);
+      for (const [width, quality] of [[600, 0.6], [520, 0.55], [440, 0.5], [360, 0.45]]) {
+        if (url.length <= 78000) break; // ten photos plus a banner have to fit in Firestore's 1 MB profile
+        url = await compressImage(f, width, quality);
+      }
+      collectMyPageInputs();
       const port = state.profile.publicPage.portfolio;
       if (state._mpPortSlotIdx < port.length) port[state._mpPortSlotIdx] = url;
       else if (port.length < 10) port.push(url);
@@ -6760,7 +7074,9 @@
             ${port.length ? `<div class="ph-mini-port">${port.map(u => `<img src="${u}" alt="" />`).join("")}</div>` : ""}
             ${chips.length ? `<div class="ph-perks-row">${chips.map(c => `<span class="perk-chip">${c}</span>`).join("")}</div>` : ""}
             <div class="ph-card-foot">
-              <div class="mono" style="font-size:11.5px; color:var(--ink-2);">From <strong>$${Number(pp.pricePerPic ?? 15)}</strong>/pic${Number(pp.travelFee ?? 0) ? ` · $${Number(pp.travelFee)} travel` : ""}</div>
+              <div class="mono" style="font-size:11.5px; color:var(--ink-2);">${pp.pricingModes?.player?.enabled && !pp.pricingModes.perPhoto?.enabled
+                ? `From <strong>$${Number(pp.pricingModes.player.base ?? 75)}</strong> + $${Number(pp.pricingModes.player.rate ?? 10)}/pic`
+                : `From <strong>$${Number(pp.pricePerPic ?? 15)}</strong>/pic${Number(pp.travelFee ?? 0) ? ` · $${Number(pp.travelFee)} travel` : ""}`}</div>
               <span class="btn btn-primary btn-sm">View &amp; Quote</span>
             </div>
           </div>
@@ -6831,6 +7147,7 @@
       const modes = [
         { key: "perPhoto", title: "Per Photo", sub: `$${Number(pm.perPhoto?.rate ?? legacyPerPic)}/photo`, enabled: pm.perPhoto ? pm.perPhoto.enabled : true, rate: Number(pm.perPhoto?.rate ?? legacyPerPic), travel: Number(pm.perPhoto?.travel ?? legacyTravel) },
         { key: "perPerson", title: "Per Person / Team", sub: `$${Number(pm.perPerson?.base ?? 120)} base + $${Number(pm.perPerson?.perPerson ?? 15)}/ea`, enabled: Boolean(pm.perPerson?.enabled), base: Number(pm.perPerson?.base ?? 120), perPerson: Number(pm.perPerson?.perPerson ?? 15) },
+        { key: "player", title: "One Player", sub: `$${Number(pm.player?.base ?? 75)} base + $${Number(pm.player?.rate ?? 10)}/photo`, enabled: Boolean(pm.player?.enabled), base: Number(pm.player?.base ?? 75), rate: Number(pm.player?.rate ?? 10) },
         { key: "hourly", title: "Hourly / Event", sub: `$${Number(pm.hourly?.rate ?? 120)}/hr (${Number(pm.hourly?.minHours ?? 2)}h min)`, enabled: Boolean(pm.hourly?.enabled), rate: Number(pm.hourly?.rate ?? 120), minHours: Number(pm.hourly?.minHours ?? 2) },
         { key: "flat", title: "Flat Package", sub: `${pm.flat?.name || "Package"} · $${Number(pm.flat?.price ?? 180)}`, enabled: Boolean(pm.flat?.enabled), name: pm.flat?.name || "Standard Package", price: Number(pm.flat?.price ?? 180) }
       ];
@@ -6876,6 +7193,11 @@
           lines.push(["Session base", `$${mode.base}`]);
           lines.push([`${funnel.qty} people × $${mode.perPerson}`, `$${funnel.qty * mode.perPerson}`]);
           total += sub;
+        } else if (mode.key === "player") {
+          const sub = funnel.qty * mode.rate;
+          lines.push(["Session base", `$${mode.base}`]);
+          lines.push([`${funnel.qty} photos × $${mode.rate}`, `$${sub}`]);
+          total += mode.base + sub;
         } else if (mode.key === "hourly") {
           const hrs = Math.max(mode.minHours || 1, funnel.qty);
           const sub = hrs * mode.rate;
@@ -6967,7 +7289,7 @@
           });
         } else if (funnel.step === 2) {
           let qtyHtml = "";
-          if (mode.key === "perPhoto") {
+          if (mode.key === "perPhoto" || mode.key === "player") {
             qtyHtml = `<div class="field"><label class="field-label">How many photos? (<span id="f-qty-lbl">${funnel.qty}</span>)</label><input id="f-qty-slider" type="range" min="5" max="60" step="1" value="${funnel.qty}" class="pic-slider" /></div>`;
           } else if (mode.key === "perPerson") {
             qtyHtml = `<div class="field"><label class="field-label">How many people / athletes? (<span id="f-qty-lbl">${funnel.qty}</span>)</label><input id="f-qty-slider" type="range" min="1" max="40" step="1" value="${funnel.qty}" class="pic-slider" /></div>`;
@@ -7058,7 +7380,7 @@
               photographerUid: ph.id,
               photographerHandle: handle,
               shootType: mode.title,
-              picCount: mode.key === "perPhoto" ? funnel.qty : 0,
+              picCount: mode.key === "perPhoto" || mode.key === "player" ? funnel.qty : 0,
               estTotal: total,
               addons: activeAddons.filter(a => funnel.selectedAddons.has(a.key)).map(a => a.label),
               shootDate,
@@ -7366,6 +7688,7 @@
         const mine = state.inquiries.findIndex(q => q.id === updated.id);
         if (mine !== -1) {
           state.inquiries[mine] = updated;
+          if (state.studioTab === "mypage") collectMyPageInputs();
           if (state.profile?.role === "photographer") renderStudio();
         }
         renderInquiryChat();
@@ -7455,6 +7778,7 @@
         const modesList = [
           (pm.perPhoto ? pm.perPhoto.enabled : true) ? `Per Photo ($${Number(pm.perPhoto?.rate ?? pp.pricePerPic ?? 15)})` : "",
           pm.perPerson?.enabled ? `Per Person ($${Number(pm.perPerson?.base ?? 120)} + $${Number(pm.perPerson?.perPerson ?? 15)}/ea)` : "",
+          pm.player?.enabled ? `One Player ($${Number(pm.player?.base ?? 75)} + $${Number(pm.player?.rate ?? 10)}/photo)` : "",
           pm.hourly?.enabled ? `Hourly ($${Number(pm.hourly?.rate ?? 120)}/hr)` : "",
           pm.flat?.enabled ? `${esc(pm.flat?.name || "Package")} ($${Number(pm.flat?.price ?? 180)})` : ""
         ].filter(Boolean);
@@ -7513,8 +7837,9 @@
     }
 
     async function route() {
-      if (state.routing) return;
+      if (state.routing) { state.routeAgain = true; return; }
       state.routing = true;
+      state.routeAgain = false;
       clearInterval(state._cdTimer);
       try {
         const hash = window.location.hash || "";
@@ -7541,6 +7866,7 @@
             showView("view-guest-invite");
             startTypewriter(params.get("msg"), params.get("from"));
           } else {
+            if (path === "#/gallery" && gId) sessionStorage.setItem("pending_gallery_id", hash); // open it after sign-in
             const messaging = Boolean(sessionStorage.getItem("pending_inquiry"));
             $("auth-title").textContent = messaging ? "Create a client account" : "Sign in to folio";
             if (path === "#/email-auth") {
@@ -7583,6 +7909,17 @@
             showView("view-messages");
             await openPendingInquiry();
             await loadAndRenderClientMessages();
+            return;
+          }
+        }
+
+        const pendingGallery = sessionStorage.getItem("pending_gallery_id");
+        if (path === "#/gallery") sessionStorage.removeItem("pending_gallery_id");
+        if (state._justSignedIn && pendingGallery) {
+          sessionStorage.removeItem("pending_gallery_id");
+          state._justSignedIn = false;
+          if (hash !== pendingGallery) {
+            window.location.hash = pendingGallery; // the hash change opens it
             return;
           }
         }
@@ -7638,6 +7975,23 @@
           }
 
           if (isGuest) {
+            const playerId = params.get("player");
+            if (playerId) {
+              const view = playerView(g, playerId);
+              if (!view) {
+                toast("This player link is no longer active");
+                window.location.hash = state.profile.role === "photographer" ? "#/studio" : "#/client";
+                return;
+              }
+              state.activeGallery = view;
+              const seen = state.profile.playerLinks?.[g.id] || [];
+              if (!isOwner && !seen.includes(playerId)) {
+                // Remembered on the viewer's own profile so their vault opens their photos, not the whole team's
+                const playerLinks = { [g.id]: [...seen, playerId] };
+                await setDoc(doc(db, "users", state.user.uid), { playerLinks }, { merge: true });
+                state.profile.playerLinks = { ...(state.profile.playerLinks || {}), ...playerLinks };
+              }
+            }
             if (!isOwner && state.user?.uid && !(g.guestUids || []).includes(state.user.uid)) {
               await setDoc(doc(db, "galleries", g.id), { guestUids: arrayUnion(state.user.uid) }, { merge: true });
               g.guestUids = [...(g.guestUids || []), state.user.uid];
@@ -7651,6 +8005,10 @@
             await setDoc(doc(db, "galleries", g.id), { clientUid: state.user.uid, clientNickname: state.profile.nickname }, { merge: true });
             g.clientUid = state.user.uid;
             g.clientNickname = state.profile.nickname;
+          }
+          if (!canEditGallery(g) && g.paymentStatus !== "paid") {
+            window.location.replace(`#/gallery?id=${encodeURIComponent(g.id)}&guest=1`);
+            return;
           }
           state.activeFolder = "all";
           $("g-photos").dataset.gid = "";
@@ -7688,8 +8046,19 @@
           renderVault(); showView("view-vault");
           maybeAutoStartTour("client");
         }
-      } finally { state.routing = false; }
+      } catch (e) {
+        console.error("Could not open page:", e);
+        toast(e?.code === "permission-denied" ? "You don't have access to this page." : "Couldn't load this page. Check your connection and refresh.");
+      } finally {
+        state.routing = false;
+        if (state.routeAgain) route(); // the address changed while this page was loading
+      }
     }
+
+    // Any save without its own message still tells the person it failed
+    window.addEventListener("unhandledrejection", e => {
+      if (e.reason?.name === "FirebaseError") toast(saveErrorText(e.reason));
+    });
 
     document.querySelectorAll(".backdrop").forEach(bd => {
       bd.addEventListener("click", (e) => {
