@@ -1236,6 +1236,18 @@
     }
     .help-tip:hover::after { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    /* Photographer-written tips: keep their own capitals, open away from the nearest edge */
+    .tip-own::after { text-transform: none; overflow-wrap: anywhere; }
+    @media (min-width: 721px) {
+      .tip-right::after { left: -8px; transform: translateY(4px); }
+      .tip-right:hover::after { transform: translateY(0); }
+      .tip-left::after { left: auto; right: -8px; transform: translateY(4px); }
+      .tip-left:hover::after { transform: translateY(0); }
+      .tip-below::after { bottom: auto; top: calc(100% + 7px); }
+    }
+    .funnel-opt.selected .help-tip:not(:hover) { color: rgba(255,255,255,0.8); border-color: rgba(255,255,255,0.45); }
+    .pm-desc { grid-column: 1 / -1; }
+
     /* Slim My Page Sub-Tabs */
     .mp-subtabs {
       display: flex; align-items: center; gap: 4px; margin-bottom: 18px;
@@ -1321,7 +1333,7 @@
     /* Client Quote Funnel */
     .funnel-wrap {
       border: 1px solid var(--line); border-radius: var(--r-md); padding: 18px;
-      background: var(--bg-subtle); display: grid; gap: 12px; overflow: hidden;
+      background: var(--bg-subtle); display: grid; gap: 12px;
     }
     .funnel-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .funnel-eyebrow { font-family: var(--mono); font-size: 10.5px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.08em; }
@@ -1812,6 +1824,9 @@
       }
       .help-tip:hover::after { opacity: 0; transform: translateY(8px); }
       .help-tip.tip-open::after { opacity: 1; transform: translateY(0); }
+      /* A leftover transform would pin the tip bar to its card instead of the screen */
+      .funnel-stage, .pm-mode-fields, .bk-anim-fade, .bk-anim-blur, .bk-anim-slide, .bk-anim-pop { animation-fill-mode: backwards; }
+      .funnel-opt:hover { transform: none; }
 
       /* --- Client galleries --- */
       .gallery-nav-row { gap: 12px; }
@@ -2441,6 +2456,7 @@
               <div class="pm-mode-fields" id="mp-m-photo-fields">
                 <div class="field"><label class="field-label">$ / photo</label><input id="mp-price-per-pic" type="number" min="0" class="input mono" value="15" /></div>
                 <div class="field"><label class="field-label">Travel ($)</label><input id="mp-travel-fee" type="number" min="0" class="input mono" value="20" /></div>
+                <div class="field pm-desc"><label class="field-label" for="mp-desc-perPhoto">What's included <span class="help-tip" data-tip="Optional. Clients see this when they hover or tap the ? next to this price.">?</span></label><input id="mp-desc-perPhoto" class="input" maxlength="120" placeholder="Fully edited, high-res downloads" /></div>
               </div>
             </div>
 
@@ -2455,6 +2471,7 @@
               <div class="pm-mode-fields hidden" id="mp-m-person-fields">
                 <div class="field"><label class="field-label">Base ($)</label><input id="mp-team-base" type="number" min="0" class="input mono" value="120" /></div>
                 <div class="field"><label class="field-label">$ / person</label><input id="mp-team-per" type="number" min="0" class="input mono" value="15" /></div>
+                <div class="field pm-desc"><label class="field-label" for="mp-desc-perPerson">What's included <span class="help-tip" data-tip="Optional. Clients see this when they hover or tap the ? next to this price.">?</span></label><input id="mp-desc-perPerson" class="input" maxlength="120" placeholder="3 edited photos per person + team photo" /></div>
               </div>
             </div>
 
@@ -2469,6 +2486,7 @@
               <div class="pm-mode-fields hidden" id="mp-m-player-fields">
                 <div class="field"><label class="field-label">Base ($)</label><input id="mp-player-base" type="number" min="0" class="input mono" value="75" /></div>
                 <div class="field"><label class="field-label">$ / photo</label><input id="mp-player-rate" type="number" min="0" class="input mono" value="10" /></div>
+                <div class="field pm-desc"><label class="field-label" for="mp-desc-player">What's included <span class="help-tip" data-tip="Optional. Clients see this when they hover or tap the ? next to this price.">?</span></label><input id="mp-desc-player" class="input" maxlength="120" placeholder="Action shots of just your athlete" /></div>
               </div>
             </div>
 
@@ -2483,6 +2501,7 @@
               <div class="pm-mode-fields hidden" id="mp-m-hourly-fields">
                 <div class="field"><label class="field-label">$ / hour</label><input id="mp-hourly-rate" type="number" min="0" class="input mono" value="120" /></div>
                 <div class="field"><label class="field-label">Min hrs</label><input id="mp-hourly-min" type="number" min="1" class="input mono" value="2" /></div>
+                <div class="field pm-desc"><label class="field-label" for="mp-desc-hourly">What's included <span class="help-tip" data-tip="Optional. Clients see this when they hover or tap the ? next to this price.">?</span></label><input id="mp-desc-hourly" class="input" maxlength="120" placeholder="Minimum of 15 edited photos" /></div>
               </div>
             </div>
 
@@ -2497,6 +2516,7 @@
               <div class="pm-mode-fields hidden" id="mp-m-flat-fields">
                 <div class="field"><label class="field-label">Name</label><input id="mp-flat-name" class="input" placeholder="Senior Mini" value="Standard Package" /></div>
                 <div class="field"><label class="field-label">Price ($)</label><input id="mp-flat-price" type="number" min="0" class="input mono" value="180" /></div>
+                <div class="field pm-desc"><label class="field-label" for="mp-desc-flat">What's included <span class="help-tip" data-tip="Optional. Clients see this when they hover or tap the ? next to this price.">?</span></label><input id="mp-desc-flat" class="input" maxlength="120" placeholder="1 hour, 2 outfits, 20 edited photos" /></div>
               </div>
             </div>
           </div>
@@ -6531,6 +6551,14 @@
     // =============================================
     // MY PAGE EDITOR, FIND PHOTOGRAPHERS & BOOKING
     // =============================================
+    const PRICING_KEYS = ["perPhoto", "perPerson", "player", "hourly", "flat"];
+
+    // The ? next to a price, with the photographer's own "what's included" line. Nothing if they left it blank.
+    function includedTip(text, cls = "") {
+      const t = String(text || "").trim();
+      return t ? ` <span class="help-tip tip-own ${cls}" role="img" aria-label="Includes: ${esc(t)}" data-tip="${esc(t)}">?</span>` : "";
+    }
+
     function renderMyPageEditor() {
       const pp = state.profile?.publicPage || {};
       $("mp-area").value = pp.area || "";
@@ -6582,6 +6610,7 @@
       $("mp-m-flat").checked = Boolean(mFlat.enabled);
       $("mp-flat-name").value = mFlat.name || "Standard Package";
       $("mp-flat-price").value = mFlat.price ?? 180;
+      PRICING_KEYS.forEach(k => { $(`mp-desc-${k}`).value = pm[k]?.desc || ""; });
 
       const syncModeCard = (chkId, cardId, fieldsId) => {
         const on = $(chkId).checked;
@@ -6796,6 +6825,7 @@
         hourly: { enabled: $("mp-m-hourly").checked, rate: Math.max(0, Number($("mp-hourly-rate").value) || 0), minHours: Math.max(1, Number($("mp-hourly-min").value) || 1) },
         flat: { enabled: $("mp-m-flat").checked, name: $("mp-flat-name").value.trim() || "Standard Package", price: Math.max(0, Number($("mp-flat-price").value) || 0) }
       };
+      PRICING_KEYS.forEach(k => { pp.pricingModes[k].desc = $(`mp-desc-${k}`).value.trim(); });
       pp.pricePerPic = pp.pricingModes.perPhoto.rate;
       pp.travelFee = pp.pricingModes.perPhoto.travel;
       pp.addons = {
@@ -7151,6 +7181,7 @@
         { key: "hourly", title: "Hourly / Event", sub: `$${Number(pm.hourly?.rate ?? 120)}/hr (${Number(pm.hourly?.minHours ?? 2)}h min)`, enabled: Boolean(pm.hourly?.enabled), rate: Number(pm.hourly?.rate ?? 120), minHours: Number(pm.hourly?.minHours ?? 2) },
         { key: "flat", title: "Flat Package", sub: `${pm.flat?.name || "Package"} · $${Number(pm.flat?.price ?? 180)}`, enabled: Boolean(pm.flat?.enabled), name: pm.flat?.name || "Standard Package", price: Number(pm.flat?.price ?? 180) }
       ];
+      modes.forEach(m => { m.desc = pm[m.key]?.desc || ""; });
       const activeModes = modes.filter(m => m.enabled);
       if (!activeModes.length) activeModes.push(modes[0]);
 
@@ -7271,13 +7302,14 @@
               <div class="funnel-opts">
                 ${activeModes.map(m => `
                   <button type="button" class="funnel-opt ${funnel.modeKey === m.key ? "selected" : ""}" data-fmode="${m.key}">
-                    <span class="funnel-opt-title">${esc(m.title)}</span>
+                    <span class="funnel-opt-title">${esc(m.title)}${includedTip(m.desc, "tip-right")}</span>
                     <span class="funnel-opt-sub">${esc(m.sub)}</span>
                   </button>`).join("")}
               </div>
             </div>`;
           el.querySelectorAll("[data-fmode]").forEach(btn => {
-            btn.onclick = () => {
+            btn.onclick = (e) => {
+              if (e.target.closest(".help-tip")) return; // reading the ? shouldn't pick the option
               funnel.modeKey = btn.dataset.fmode;
               const nextM = activeModes.find(m => m.key === funnel.modeKey);
               if (nextM?.key === "hourly") funnel.qty = nextM.minHours || 2;
@@ -7304,7 +7336,7 @@
               <div class="funnel-steps">${segs}</div>
             </div>
             <div class="funnel-stage">
-              <div class="funnel-q">Customize your quote</div>
+              <div class="funnel-q">Customize your quote${includedTip(mode.desc, "tip-right")}</div>
               ${qtyHtml}
               ${activeAddons.length ? `
                 <div style="display:grid; gap:6px; margin-top:2px;">
@@ -7353,7 +7385,7 @@
               <div class="receipt-box" style="padding:14px; background:var(--bg);">
                 <div class="receipt-head" style="padding-bottom:8px;">
                   <span style="font-weight:700; font-size:12px;">ESTIMATE</span>
-                  <span style="font-size:10.5px; color:var(--ink-3);">${esc(mode.title)}</span>
+                  <span style="font-size:10.5px; color:var(--ink-3);">${esc(mode.title)}${includedTip(mode.desc, "tip-left")}</span>
                 </div>
                 ${lines.map(([l, r]) => `<div class="receipt-row"><span>${esc(l)}</span><strong>${esc(r)}</strong></div>`).join("")}
                 <div class="receipt-total" style="padding-top:8px;">
@@ -7380,6 +7412,7 @@
               photographerUid: ph.id,
               photographerHandle: handle,
               shootType: mode.title,
+              included: mode.desc,
               picCount: mode.key === "perPhoto" || mode.key === "player" ? funnel.qty : 0,
               estTotal: total,
               addons: activeAddons.filter(a => funnel.selectedAddons.has(a.key)).map(a => a.label),
@@ -7539,7 +7572,7 @@
               <span class="mono">@${esc(otherHandle)}</span>
               <span class="badge ${isClosed ? "badge-resolved" : "badge-pending"}">${isClosed ? "completed" : "open"}</span>
             </div>
-            <div class="chat-head-sub">${q.picCount || 0} photos · Est. $${Number(q.estTotal || 0)}${q.shootDate ? ` · ${esc(q.shootDate)}` : ""}</div>
+            <div class="chat-head-sub">${q.picCount || 0} photos · Est. $${Number(q.estTotal || 0)}${q.shootDate ? ` · ${esc(q.shootDate)}` : ""}${includedTip(q.included, "tip-below")}</div>
           </div>
           <button type="button" class="proj-close-icon" id="chat-close-x" aria-label="Close">×</button>
         </div>
@@ -7776,11 +7809,11 @@
         const port = Array.isArray(pp.portfolio) ? pp.portfolio : [];
         const pm = pp.pricingModes || {};
         const modesList = [
-          (pm.perPhoto ? pm.perPhoto.enabled : true) ? `Per Photo ($${Number(pm.perPhoto?.rate ?? pp.pricePerPic ?? 15)})` : "",
-          pm.perPerson?.enabled ? `Per Person ($${Number(pm.perPerson?.base ?? 120)} + $${Number(pm.perPerson?.perPerson ?? 15)}/ea)` : "",
-          pm.player?.enabled ? `One Player ($${Number(pm.player?.base ?? 75)} + $${Number(pm.player?.rate ?? 10)}/photo)` : "",
-          pm.hourly?.enabled ? `Hourly ($${Number(pm.hourly?.rate ?? 120)}/hr)` : "",
-          pm.flat?.enabled ? `${esc(pm.flat?.name || "Package")} ($${Number(pm.flat?.price ?? 180)})` : ""
+          (pm.perPhoto ? pm.perPhoto.enabled : true) ? `Per Photo ($${Number(pm.perPhoto?.rate ?? pp.pricePerPic ?? 15)})${includedTip(pm.perPhoto?.desc)}` : "",
+          pm.perPerson?.enabled ? `Per Person ($${Number(pm.perPerson?.base ?? 120)} + $${Number(pm.perPerson?.perPerson ?? 15)}/ea)${includedTip(pm.perPerson?.desc)}` : "",
+          pm.player?.enabled ? `One Player ($${Number(pm.player?.base ?? 75)} + $${Number(pm.player?.rate ?? 10)}/photo)${includedTip(pm.player?.desc)}` : "",
+          pm.hourly?.enabled ? `Hourly ($${Number(pm.hourly?.rate ?? 120)}/hr)${includedTip(pm.hourly?.desc)}` : "",
+          pm.flat?.enabled ? `${esc(pm.flat?.name || "Package")} ($${Number(pm.flat?.price ?? 180)})${includedTip(pm.flat?.desc)}` : ""
         ].filter(Boolean);
 
         const topCtaLabel = state.user ? "Get Quote & Book" : "See Pricing & Book";
