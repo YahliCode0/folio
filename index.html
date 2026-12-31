@@ -1,6 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    // Plain visits open the home page. Links with a # (profiles, galleries, invites), signed-in people and email sign-in links stay in the app.
+    (function () {
+      try {
+        var l = location;
+        if (!l.hash && !/[?&](oobCode|mode|apiKey|code|state)=/.test(l.search)) {
+          var inApp = localStorage.getItem("folio_in");
+          if (inApp === null) for (var i = 0; i < localStorage.length; i++) if (localStorage.key(i).indexOf("folio_tour_done_") === 0) inApp = "1";
+          if (inApp !== "1") { l.replace("home.html" + l.search); return; }
+        }
+        if (/^http/.test(l.protocol) && /\/index\.html$/.test(l.pathname)) history.replaceState(null, "", l.pathname.slice(0, -10) + l.search + l.hash);
+      } catch (e) {}
+    })();
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <link rel="icon" type="image/png" href="favicon.png">
@@ -6541,6 +6555,9 @@
         state._justSignedIn = false;
         window.location.hash = pending;
         route();
+      } else if (data.role === "client" && sessionStorage.getItem("want_discover") === "1" && !sessionStorage.getItem("pending_inquiry")) {
+        window.location.hash = "#/discover"; // the tour waits until they open their galleries
+        route();
       } else {
         window.location.hash = data.role === "photographer" ? "#/studio" : "#/client";
         route();
@@ -7901,7 +7918,10 @@
           } else {
             if (path === "#/gallery" && gId) sessionStorage.setItem("pending_gallery_id", hash); // open it after sign-in
             const messaging = Boolean(sessionStorage.getItem("pending_inquiry"));
-            $("auth-title").textContent = messaging ? "Create a client account" : "Sign in to folio";
+            if (path === "#/discover") sessionStorage.setItem("want_discover", "1"); // take them there after sign-in
+            else if (path !== "#/email-auth") sessionStorage.removeItem("want_discover");
+            const finding = sessionStorage.getItem("want_discover") === "1";
+            $("auth-title").textContent = messaging ? "Create a client account" : finding ? "Sign in to find a photographer" : "Sign in to folio";
             if (path === "#/email-auth") {
               showView("view-email-auth");
               if (messaging && $("auth-mode-toggle").textContent === "Create account") $("auth-mode-toggle").click();
@@ -7919,6 +7939,9 @@
             await prepareRoleOnboarding("client");
           } else if (sessionStorage.getItem("pending_ref") !== null) {
             await prepareRoleOnboarding("photographer");
+          } else if (sessionStorage.getItem("want_discover") === "1") {
+            await prepareRoleOnboarding("client");
+            $("onb-back-2").classList.remove("hidden"); // they can still switch to photographer
           } else {
             $("onb-back-2").classList.remove("hidden");
           }
@@ -7953,6 +7976,17 @@
           state._justSignedIn = false;
           if (hash !== pendingGallery) {
             window.location.hash = pendingGallery; // the hash change opens it
+            return;
+          }
+        }
+
+        if (sessionStorage.getItem("want_discover") === "1") {
+          sessionStorage.removeItem("want_discover");
+          if (state.profile.role === "client" && !sessionStorage.getItem("pending_inquiry")) {
+            state._justSignedIn = false;
+            if (window.location.hash !== "#/discover") history.replaceState(null, "", "#/discover");
+            showView("view-discover");
+            await loadAndRenderDiscover();
             return;
           }
         }
@@ -8141,7 +8175,7 @@
     }, { passive: true });
     lbStage.addEventListener("touchcancel", () => { lbSwipe = null; }, { passive: true });
 
-    onAuthStateChanged(auth, user => { state.user = user; route(); });
+    onAuthStateChanged(auth, user => { state.user = user; try { localStorage.setItem("folio_in", user ? "1" : "0"); } catch (e) {} route(); });
     window.addEventListener("hashchange", route);
   </script>
 </body>
