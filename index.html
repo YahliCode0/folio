@@ -5,7 +5,8 @@
     // Plain visits open the home page. Links with a # (profiles, galleries, invites), signed-in people and email sign-in links stay in the app.
     (function () {
       try {
-        var l = location;
+        var l = location, m = !l.hash && /[?&](p|join)=([^&]+)/.exec(l.search);
+        if (m) history.replaceState(null, "", l.pathname + "#/" + m[1] + "/" + m[2]); // ?p=name and ?join=name survive apps that cut links at the #
         if (!l.hash && !/[?&](oobCode|mode|apiKey|code|state)=/.test(l.search)) {
           var inApp = localStorage.getItem("folio_in");
           if (inApp === null) for (var i = 0; i < localStorage.length; i++) if (localStorage.key(i).indexOf("folio_tour_done_") === 0) inApp = "1";
@@ -2397,7 +2398,7 @@
             <label class="field-label">Custom Bio Link URL <span class="help-tip" data-tip="Choose a short, memorable ending to share in your Instagram or TikTok bio.">?</span></label>
             <div style="display:flex; gap:8px; align-items:center;">
               <div class="slug-input-wrap" style="flex:1;">
-                <span class="slug-prefix">#/p/</span>
+                <span class="slug-prefix">?p=</span>
                 <input id="mp-slug" class="input mono" placeholder="jane-doe" maxlength="32" />
               </div>
               <button type="button" class="btn btn-secondary btn-sm" id="mp-copy-bio" style="height:38px;">Copy Link</button>
@@ -3184,7 +3185,7 @@
         {
           selector: '#nav-actions [data-tab="mypage"]',
           title: "Your public booking page",
-          body: "Customize your banner, bio link (#/p/you), 10-photo portfolio, pricing models, and answer client booking inquiries here.",
+          body: "Customize your banner, bio link (?p=you), 10-photo portfolio, pricing models, and answer client booking inquiries here.",
           before: () => {
             state.studioTab = "mypage";
             renderStudio();
@@ -3585,7 +3586,7 @@
     function openPerksModal(highlightTier = null, initialTab = null) {
       const refs = getReferralCount();
       const nick = state.profile?.nickname || "studio";
-      const refUrl = `${location.origin}${location.pathname}#/join/${encodeURIComponent(nick)}`;
+      const refUrl = `${location.origin}${location.pathname}?join=${encodeURIComponent(nick)}`;
       const votes = getLocalVotes();
       const cooldown = getVoteCooldownText();
       const lastVoteId = cooldown ? localStorage.getItem(getVoteIdStorageKey()) : null;
@@ -6589,17 +6590,17 @@
       $("mp-slug-status").textContent = "";
       $("mp-slug-status").className = "handle-status";
       if ($("mp-slug").value) {
-        $("mp-slug-status").textContent = `Live: ${location.origin}${location.pathname}#/p/${$("mp-slug").value}`;
+        $("mp-slug-status").textContent = `Live: ${location.origin}${location.pathname}?p=${$("mp-slug").value}`;
       }
       $("mp-slug").oninput = () => {
         const clean = normalizeSlug($("mp-slug").value);
-        $("mp-slug-status").textContent = clean ? `Live: ${location.origin}${location.pathname}#/p/${clean}` : "Choose a custom link ending";
+        $("mp-slug-status").textContent = clean ? `Live: ${location.origin}${location.pathname}?p=${clean}` : "Choose a custom link ending";
         $("mp-slug-status").className = "handle-status";
       };
       $("mp-copy-bio").onclick = async () => {
         const slug = normalizeSlug($("mp-slug").value || pp.slug || state.profile?.nickname || "");
         if (!slug) { toast("Save a custom URL first"); return; }
-        const url = `${location.origin}${location.pathname}#/p/${slug}`;
+        const url = `${location.origin}${location.pathname}?p=${slug}`;
         try { await navigator.clipboard.writeText(url); } catch {}
         toast("Bio link copied!");
       };
@@ -6873,7 +6874,7 @@
         }
         state.profile.publicPage.slug = cleanSlug;
         $("mp-slug").value = cleanSlug;
-        $("mp-slug-status").textContent = `Live: ${location.origin}${location.pathname}#/p/${cleanSlug}`;
+        $("mp-slug-status").textContent = `Live: ${location.origin}${location.pathname}?p=${cleanSlug}`;
         $("mp-slug-status").className = "handle-status ok";
       }
       const btn = $("mp-save-btn");
@@ -7499,7 +7500,7 @@
       if ($("php-copy-bio")) {
         $("php-copy-bio").onclick = async () => {
           const slug = pp.slug || normalizeSlug(handle);
-          const url = `${location.origin}${location.pathname}#/p/${slug}`;
+          const url = `${location.origin}${location.pathname}?p=${slug}`;
           try { await navigator.clipboard.writeText(url); } catch {}
           toast("Bio link copied!");
         };
@@ -7814,7 +7815,7 @@
         if (snap.empty) {
           container.innerHTML = `<div style="padding:60px 20px; text-align:center; border:1px dashed var(--line); border-radius:var(--r-lg); color:var(--ink-2);">
             <h2 style="margin-bottom:8px; color:var(--ink);">Page not found</h2>
-            <p class="mono" style="font-size:12px;">No photographer page matches #/p/${esc(clean)}</p>
+            <p class="mono" style="font-size:12px;">No photographer page matches ${esc(clean)}</p>
           </div>`;
           return;
         }
